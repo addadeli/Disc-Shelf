@@ -205,20 +205,22 @@ function parseTitle(raw){
   return{title:t||raw,format};
 }
 $("#lookup").onclick=async()=>{
-  let c=$("#bc").value.replace(/\D/g,"");
+  const c=$("#bc").value.replace(/\D/g,"");
   if(!c){msg("Enter or scan a barcode first.");return}
-  if(c.length<12)c=("000000000000"+c).slice(-12);
+  if(!CODE||!configured()){msg("Connect to the library first.");return}
   msg("Looking up…",true);
   try{
-    const r=await fetch("https://api.upcitemdb.com/prod/trial/lookup?upc="+c);
-    if(r.status===429){msg("Free lookup limit reached. Try later or type the title.");return}
-    const items=(await r.json()).items||[];
-    if(!items.length){msg("No match found. Type the title.");return}
-    const p=parseTitle(items[0].title||"");
+    const j=await api({action:"lookup",upc:c});
+    if(!j.found){msg("No match found. Type the title.");return}
+    const p=parseTitle(j.title||"");
     if(!$("#ti").value)$("#ti").value=p.title;
     if(p.format)$("#fm").value=p.format;
     msg("Filled in from the database. Check it, then tap Add disc.",true);
-  }catch(e){msg("Lookup unavailable (the free service may be blocked or offline). Type the title.")}
+  }catch(e){
+    msg(e.message==="limit"?"Free lookup limit reached for today. Type the title.":
+        e.message==="unknown action"?"Update the Apps Script and redeploy it (see the README), then try again.":
+        "Lookup failed: "+e.message);
+  }
 };
 
 /* ---------- list ---------- */
