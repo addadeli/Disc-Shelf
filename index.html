@@ -30,6 +30,8 @@ video{width:100%;max-height:260px;border-radius:10px;background:#000}
 .foot{color:var(--mut);font-size:12px;text-align:center;margin:18px 0}
 .w{opacity:.6}
 .locked main>*:not(#gate):not(h1){display:none}
+video{object-fit:cover}
+.box{position:absolute;inset:28% 8%;border:2px solid #fff;border-radius:8px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 </style></head><body><main>
 <h1>📀 Shared Disc Shelf</h1>
 <div class="card" id="gate" hidden><b>Shared library</b><div class="meta" id="gatemsg" style="margin-top:4px"></div>
@@ -40,7 +42,7 @@ video{width:100%;max-height:260px;border-radius:10px;background:#000}
  <input id="bc" inputmode="numeric" autocomplete="off" placeholder="012345678905">
  <div class="row" style="margin-top:8px"><button id="scan">Live scan</button><button id="photo">Photo</button><button id="lookup">Look up title</button></div>
  <input type="file" id="shot" accept="image/*" capture="environment" hidden>
- <div id="camwrap" hidden style="margin-top:8px"><video id="cam" playsinline muted></video><button class="s" id="stopcam" style="margin-top:6px">Stop camera</button></div>
+ <div id="camwrap" hidden style="margin-top:8px"><div style="position:relative;overflow:hidden;border-radius:10px"><video id="cam" playsinline muted></video><div class="box"></div></div><button class="s" id="stopcam" style="margin-top:6px">Stop camera</button></div>
  <div class="warn" id="dup"></div>
  <div class="grid">
   <div class="full"><label for="ti">Title</label><input id="ti" autocomplete="off"></div>
@@ -157,15 +159,32 @@ function makeReader(){
   h.set(Z.DecodeHintType.TRY_HARDER,true);
   return new Z.BrowserMultiFormatReader(h);
 }
-let live=null;
-function stopLive(){if(live){try{live.reset()}catch(e){}live=null}$("#camwrap").hidden=true}
+let live=null,liveTimer=null;
+function stopLive(){
+  clearInterval(liveTimer);liveTimer=null;
+  if(live){try{live.reset()}catch(e){}live=null}
+  const v=$("#cam");if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}
+  $("#camwrap").hidden=true;
+}
 $("#stopcam").onclick=stopLive;
+function gotCode(c){stopLive();setBarcode(c);msg("Read "+c+".",true)}
+async function focusFix(){
+  try{await $("#cam").srcObject.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
+}
 $("#scan").onclick=async()=>{
-  if(!window.ZXing){msg("Scanner library didn’t load. Check your connection and reload.");return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg("Camera needs a secure (https) page. Try Photo instead.");return}
-  stopLive();msg("");$("#camwrap").hidden=false;live=makeReader();
+  stopLive();msg("Hold the barcode flat inside the box, about 15–20 cm away, in good light.",true);
+  const cons={video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}};
+  $("#camwrap").hidden=false;
   try{
-    await live.decodeFromVideoDevice(undefined,"cam",(res)=>{if(res){const c=res.getText();stopLive();setBarcode(c);msg("Read "+c+".",true)}});
+    if("BarcodeDetector" in window){
+      const v=$("#cam");v.srcObject=await navigator.mediaDevices.getUserMedia(cons);await v.play();focusFix();
+      const det=new BarcodeDetector({formats:["upc_a","upc_e","ean_13","ean_8"]});
+      liveTimer=setInterval(async()=>{try{const r=await det.detect(v);if(r.length)gotCode(r[0].rawValue)}catch(e){}},200);
+    }else if(window.ZXing){
+      live=makeReader();setTimeout(focusFix,1000);
+      await live.decodeFromConstraints(cons,"cam",res=>{if(res)gotCode(res.getText())});
+    }else{stopLive();msg("Scanner library didn’t load. Reload the page, or use Photo.")}
   }catch(e){stopLive();msg("Couldn’t open the camera ("+(e.name||"error")+"). Allow camera access, or use Photo.")}
 };
 $("#photo").onclick=()=>$("#shot").click();
