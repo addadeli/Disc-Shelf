@@ -40,10 +40,11 @@ video{object-fit:cover}
 <div class="card" style="margin-top:14px">
  <label for="bc">Barcode (type it, scan it, or use a Bluetooth/USB scanner)</label>
  <input id="bc" inputmode="numeric" autocomplete="off" placeholder="012345678905">
- <div class="row" style="margin-top:8px"><button id="scan">Live scan</button><button id="photo">Photo</button><button id="lookup">Look up title</button></div>
+ <div class="row" style="margin-top:8px"><button id="scan">Live scan</button><button id="photo">Photo</button><button id="lookup">Look up title</button><button id="bd">Blu-ray.com ↗</button></div>
  <input type="file" id="shot" accept="image/*" capture="environment" hidden>
  <div id="camwrap" hidden style="margin-top:8px"><div style="position:relative;overflow:hidden;border-radius:10px"><video id="cam" playsinline muted></video><div class="box"></div></div><button class="s" id="stopcam" style="margin-top:6px">Stop camera</button></div>
  <div class="warn" id="dup"></div>
+ <div id="cands"></div>
  <div class="grid">
   <div class="full"><label for="ti">Title</label><input id="ti" autocomplete="off"></div>
   <div><label for="fm">Format</label><select id="fm"><option>Blu-ray</option><option>DVD</option><option>4K UHD</option></select></div>
@@ -65,11 +66,12 @@ video{object-fit:cover}
 </div>
 <div id="list"></div>
 <div class="card">
- <div class="row"><button id="bk">Back up (JSON)</button><button id="rs">Restore backup</button><button id="csv">Export CSV</button><button id="dc">Disconnect</button></div>
+ <div class="row"><button id="bk">Back up (JSON)</button><button id="rs">Restore backup</button><button id="csv">Export CSV</button><button id="pf">Find missing posters</button><button id="dc">Disconnect</button></div>
  <input type="file" id="rsf" accept="application/json,.json" hidden>
  <div class="meta" style="margin-top:8px">This library lives in a Google Sheet you own, so everyone with the library code sees the same discs. You can open the sheet any time to view or edit it directly.</div>
 </div>
 <div class="foot" id="sync">Shared Disc Shelf</div>
+<div class="foot" style="margin-top:-8px">This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
@@ -81,7 +83,7 @@ const el=(t,o={},...k)=>{const e=document.createElement(t);for(const[a,v]of Obje
 const norm=s=>String(s||"").replace(/\D/g,"").replace(/^0+/,"");
 const money=n=>"$"+(+n||0).toFixed(2);
 const LS="disc-shelf-v1";
-let discs=[],editing=null,pendingDel=null;
+let discs=[],editing=null,pendingDel=null,curPoster="";
 
 /* ---------- storage ---------- */
 let CODE="";try{CODE=localStorage.getItem(LS+"-code")||""}catch(e){}
@@ -135,7 +137,7 @@ function checkDup(){
 function clearForm(){
   editing=null;["bc","ti","yr","ed","pr","sh"].forEach(i=>$("#"+i).value="");
   $("#wa").checked=false;$("#fm").selectedIndex=0;$("#cd").selectedIndex=0;
-  $("#save").textContent="Add disc";$("#cancel").hidden=true;$("#dup").textContent="";
+  $("#save").textContent="Add disc";$("#cancel").hidden=true;$("#dup").textContent="";$("#cands").replaceChildren();curPoster="";
 }
 $("#bc").addEventListener("input",checkDup);
 $("#bc").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();checkDup();$("#ti").focus()}});
@@ -147,7 +149,7 @@ $("#save").onclick=()=>{
   upsert({id:editing||"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
     barcode:$("#bc").value.replace(/\D/g,""),title,format:$("#fm").value,year:$("#yr").value.trim(),
     edition:$("#ed").value.trim(),condition:$("#cd").value,price:$("#pr").value===""?null:+$("#pr").value,
-    shelf:$("#sh").value.trim(),watched:$("#wa").checked,added:old?old.added:Date.now()});
+    shelf:$("#sh").value.trim(),watched:$("#wa").checked,added:old?old.added:Date.now(),poster:curPoster});
   clearForm();msg("Saved “"+title+"”.",true);$("#bc").focus();
 };
 
@@ -204,28 +206,71 @@ function parseTitle(raw){
     .replace(/\s*[-:,]?\s*\b(blu-?ray|dvd)\b.*$/i,"").replace(/\s{2,}/g," ").trim();
   return{title:t||raw,format};
 }
+const POSTER_RE=/^\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png)$/;
+function posterImg(p,w){
+  if(!POSTER_RE.test(p||""))return "";
+  return el("img",{src:"https://image.tmdb.org/t/p/w185"+p,alt:"",loading:"lazy",style:"width:"+w+"px;border-radius:6px;flex:none;align-self:flex-start"});
+}
+function showCands(list){
+  $("#cands").replaceChildren(...list.map(x=>el("button",{class:"s",style:"margin:6px 6px 0 0;display:inline-flex;gap:8px;align-items:center;text-align:left",
+    onclick:()=>{$("#ti").value=x.title;if(x.year)$("#yr").value=x.year;curPoster=x.poster||"";$("#cands").replaceChildren();msg("Set to “"+x.title+"”"+(curPoster?" with its poster":"")+". Tap Add disc to save.",true)}},
+    posterImg(x.poster,34),x.title+(x.year?" ("+x.year+")":""))));
+}
 $("#lookup").onclick=async()=>{
-  const c=$("#bc").value.replace(/\D/g,"");
-  if(!c){msg("Enter or scan a barcode first.");return}
+  const c=$("#bc").value.replace(/\D/g,""),t=$("#ti").value.trim();
+  if(!c&&!t){msg("Enter a barcode or a title first.");return}
   if(!CODE||!configured()){msg("Connect to the library first.");return}
   msg("Looking up…",true);
   try{
-    const j=await api({action:"lookup",upc:c});
+    const j=await api({action:"lookup",upc:t?"":c,title:t});
     if(!j.found){msg("No match found. Type the title.");return}
-    const p=parseTitle(j.title||"");
-    if(!$("#ti").value)$("#ti").value=p.title;
-    if(p.format)$("#fm").value=p.format;
-    msg("Filled in from the database. Check it, then tap Add disc.",true);
+    if(!$("#ti").value&&j.title)$("#ti").value=j.title;
+    if(j.year&&!$("#yr").value)$("#yr").value=j.year;
+    if(j.edition&&!$("#ed").value)$("#ed").value=j.edition;
+    if(j.format)$("#fm").value=j.format;
+    const L=j.candidates||[];showCands(L);
+    if(j.exact&&L[0]&&L[0].poster)curPoster=L[0].poster;
+    msg(j.exact?"Found it"+(j.source==="upcmdb"?" in UPCMDB":"")+" and matched it on TMDB"+(curPoster?" with its poster":"")+". Check the details, then tap Add disc.":
+        L.length?"Tap the matching film below to set its title, year and poster, or keep what’s there.":
+        "Filled in from the barcode database. Check it, then tap Add disc.",true);
   }catch(e){
-    msg(e.message==="limit"?"Free lookup limit reached for today. Type the title.":
+    msg(e.message==="limit"?"Free barcode lookup limit reached for today. Type a title and tap Look up again, or type it fully.":
         e.message==="unknown action"?"Update the Apps Script and redeploy it (see the README), then try again.":
         "Lookup failed: "+e.message);
   }
 };
 
+$("#pf").onclick=async()=>{
+  const todo=discs.filter(d=>!POSTER_RE.test(d.poster||""));
+  if(!todo.length){msg("Every disc already has a poster.",true);return}
+  if(!CODE||!configured()){msg("Connect to the library first.");return}
+  const done=[];let n=0;
+  try{
+    for(const d of todo){
+      msg("Finding posters… "+(++n)+" of "+todo.length,true);
+      const j=await api({action:"lookup",upc:"",title:d.title,year:d.year||""});
+      const hit=(j.candidates||[]).find(x=>x.poster);
+      if(hit){d.poster=hit.poster;done.push(d)}
+    }
+    render();await pushMany(done);
+    msg("Added "+done.length+" poster(s). "+(done.length<todo.length?"The rest weren’t found; check the titles. ":"")+(done.length||!todo.length?"":"Is your TMDB key set in the Apps Script?"),true);
+  }catch(e){
+    render();if(done.length)await pushMany(done);
+    msg("Stopped after "+done.length+" poster(s): "+(e.message==="unknown action"?"update and redeploy the Apps Script.":e.message));
+  }
+};
+
+/* ---------- open the Blu-ray.com search for this barcode (you read the result, no automated scraping) ---------- */
+$("#bd").onclick=()=>{
+  const c=$("#bc").value.replace(/\D/g,"");
+  if(!c){msg("Enter or scan a barcode first.");return}
+  window.open("https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&quicksearch_keyword="+encodeURIComponent(c)+"&section=bluraymovies","_blank","noopener");
+  msg("Opened Blu-ray.com in a new tab. Find the disc, then come back and type the title.",true);
+};
+
 /* ---------- list ---------- */
 function edit(d){
-  editing=d.id;$("#bc").value=d.barcode||"";$("#ti").value=d.title;$("#fm").value=d.format;$("#yr").value=d.year||"";
+  editing=d.id;curPoster=d.poster||"";$("#bc").value=d.barcode||"";$("#ti").value=d.title;$("#fm").value=d.format;$("#yr").value=d.year||"";
   $("#ed").value=d.edition||"";$("#cd").value=d.condition||"Like New";$("#pr").value=d.price==null?"":d.price;
   $("#sh").value=d.shelf||"";$("#wa").checked=!!d.watched;$("#save").textContent="Save changes";$("#cancel").hidden=false;
   checkDup();msg("Editing “"+d.title+"”.",true);window.scrollTo({top:0,behavior:"smooth"});
@@ -247,7 +292,8 @@ function render(){
       if(pendingDel===d.id){pendingDel=null;removeDisc(d.id)}
       else{pendingDel=d.id;render();setTimeout(()=>{if(pendingDel===d.id){pendingDel=null;render()}},3000)}}});
     return el("div",{class:"card"+(d.watched?" w":"")},el("div",{class:"disc"},
-      el("div",{},el("h3",{},el("span",{class:"tag",text:d.format}),d.title),
+      posterImg(d.poster,56),
+      el("div",{style:"flex:1"},el("h3",{},el("span",{class:"tag",text:d.format}),d.title),
         el("div",{class:"meta",text:meta}),
         d.edition?el("div",{class:"meta",text:d.edition}):"",
         d.barcode?el("div",{class:"meta",text:"UPC "+d.barcode}):""),
@@ -272,7 +318,7 @@ $("#rsf").onchange=async e=>{
       const x={id:String(d.id||"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),barcode:String(d.barcode||"").replace(/\D/g,""),
         title:d.title.trim(),format:["Blu-ray","DVD","4K UHD"].includes(d.format)?d.format:"Blu-ray",year:String(d.year||"").slice(0,4),
         edition:String(d.edition||""),condition:String(d.condition||"Like New"),price:d.price==null||d.price===""?null:+d.price||0,
-        shelf:String(d.shelf||""),watched:!!d.watched,added:+d.added||Date.now()};
+        shelf:String(d.shelf||""),watched:!!d.watched,added:+d.added||Date.now(),poster:/^\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png)$/.test(d.poster||"")?d.poster:""};
       const i=discs.findIndex(y=>y.id===x.id);if(i<0)discs.push(x);else discs[i]=x;touched.push(x);n++;
     }
     render();await pushMany(touched);msg("Restored "+n+" disc(s).",true);
