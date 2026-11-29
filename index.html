@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shared Disc Shelf</title>
+<title>Brit and Adam’s Movie Shelf</title>
 <style>
 :root{--bg:#f4f5f8;--card:#fff;--ink:#1b2130;--mut:#667086;--line:#dde1e9;--acc:#2b5cff;--on:#fff;--bad:#c62828;--ok:#1b7f3b}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12151c;--card:#1b2029;--ink:#e8ebf2;--mut:#98a1b3;--line:#2b3240;--acc:#7b98ff;--on:#0b1020;--bad:#ff8a80;--ok:#6fd48f}}
@@ -32,17 +32,17 @@ video{width:100%;max-height:260px;border-radius:10px;background:#000}
 .locked main>*:not(#gate):not(h1){display:none}
 video{object-fit:cover}
 .box{position:absolute;inset:28% 8%;border:2px solid #fff;border-radius:8px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.bigbtn{display:block;text-align:center;padding:14px 16px;margin:2px 0 14px;border-radius:12px;background:var(--acc);color:var(--on);font-weight:700;font-size:17px;text-decoration:none}
 </style></head><body><main>
-<h1>📀 Shared Disc Shelf</h1>
-<div class="meta" style="margin:-6px 0 10px"><a href="browse.html" style="color:var(--acc)">Browse the library →</a></div>
+<h1>📀 Brit and Adam’s Movie Shelf</h1>
+<a href="browse.html" class="bigbtn">📚 Browse the library</a>
 <div class="card" id="gate" hidden><b>Shared library</b><div class="meta" id="gatemsg" style="margin-top:4px"></div>
  <div class="row" id="gaterow" style="margin-top:8px"><div><label for="code">Library code</label><input id="code" type="password" autocomplete="off"></div><button class="p" id="connect">Connect</button></div></div>
 <div class="stats" id="stats"></div>
 <div class="card" style="margin-top:14px">
  <label for="bc">Barcode (type it, scan it, or use a Bluetooth/USB scanner)</label>
  <input id="bc" inputmode="numeric" autocomplete="off" placeholder="012345678905">
- <div class="row" style="margin-top:8px"><button id="scan">Live scan</button><button id="photo">Photo</button><button id="lookup">Look up title</button><button id="bd">Blu-ray.com ↗</button></div>
- <input type="file" id="shot" accept="image/*" capture="environment" hidden>
+ <div class="row" style="margin-top:8px"><button id="scan">Live scan</button><button id="lookup">Look up title</button><button id="bd">Blu-ray.com ↗</button></div>
  <div id="camwrap" hidden style="margin-top:8px"><div style="position:relative;overflow:hidden;border-radius:10px"><video id="cam" playsinline muted></video><div class="box"></div></div><button class="s" id="stopcam" style="margin-top:6px">Stop camera</button></div>
  <div class="warn" id="dup"></div>
  <div id="cands"></div>
@@ -71,7 +71,7 @@ video{object-fit:cover}
  <input type="file" id="rsf" accept="application/json,.json" hidden>
  <div class="meta" style="margin-top:8px">This library lives in a Google Sheet you own, so everyone with the library code sees the same discs. You can open the sheet any time to view or edit it directly.</div>
 </div>
-<div class="foot" id="sync">Shared Disc Shelf</div>
+<div class="foot" id="sync">Brit and Adam’s Movie Shelf</div>
 <div class="foot" style="margin-top:-8px">This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
@@ -84,7 +84,7 @@ const el=(t,o={},...k)=>{const e=document.createElement(t);for(const[a,v]of Obje
 const norm=s=>String(s||"").replace(/\D/g,"").replace(/^0+/,"");
 const money=n=>"$"+(+n||0).toFixed(2);
 const LS="disc-shelf-v1";
-let discs=[],editing=null,pendingDel=null,curPoster="";
+let discs=[],editing=null,pendingDel=null,curPoster="",curMeta={};
 
 /* ---------- storage ---------- */
 let CODE="";try{CODE=localStorage.getItem(LS+"-code")||""}catch(e){}
@@ -109,11 +109,18 @@ async function removeDisc(id){
   try{await api({action:"delete",id})}catch(e){msg("Couldn’t delete: "+e.message);pull()}
 }
 function lock(t,showCode){document.body.classList.add("locked");$("#gate").hidden=false;$("#gatemsg").textContent=t;$("#gaterow").hidden=!showCode}
+function openFromQuery(){
+  const id=new URLSearchParams(location.search).get("edit");
+  if(!id||!discs.length)return;
+  try{history.replaceState(null,"",location.pathname)}catch(e){}
+  const d=discs.find(x=>x.id===id);
+  if(d)edit(d);else msg("That disc wasn’t found. It may have been deleted.");
+}
 function boot(){
   if(!configured()){lock("Setup needed: open index.html and set SCRIPT_URL to your Apps Script web app URL (see the README).",false);return}
   try{localStorage.setItem(LS+"-url",SCRIPT_URL)}catch(e){}
   if(!CODE){lock("Enter the library code to open the shared library.",true);return}
-  document.body.classList.remove("locked");$("#gate").hidden=true;pull();
+  document.body.classList.remove("locked");$("#gate").hidden=true;pull().then(openFromQuery);
 }
 $("#connect").onclick=async()=>{
   const c=$("#code").value.trim();if(!c)return;
@@ -139,7 +146,7 @@ function checkDup(){
 function clearForm(){
   editing=null;["bc","ti","yr","ed","pr","sh"].forEach(i=>$("#"+i).value="");
   $("#wa").checked=false;$("#fm").selectedIndex=0;$("#cd").selectedIndex=0;
-  $("#save").textContent="Add disc";$("#cancel").hidden=true;$("#dup").textContent="";$("#cands").replaceChildren();curPoster="";
+  $("#save").textContent="Add disc";$("#cancel").hidden=true;$("#dup").textContent="";$("#cands").replaceChildren();curPoster="";curMeta={};
 }
 $("#bc").addEventListener("input",checkDup);
 $("#bc").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();checkDup();$("#ti").focus()}});
@@ -148,7 +155,7 @@ $("#save").onclick=()=>{
   const title=$("#ti").value.trim();
   if(!title){msg("Add a title first.");return}
   const old=editing&&discs.find(x=>x.id===editing);
-  upsert({id:editing||"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
+  upsert({...(old||{}),...curMeta,id:editing||"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
     barcode:$("#bc").value.replace(/\D/g,""),title,format:$("#fm").value,year:$("#yr").value.trim(),
     edition:$("#ed").value.trim(),condition:$("#cd").value,price:$("#pr").value===""?null:+$("#pr").value,
     shelf:$("#sh").value.trim(),watched:$("#wa").checked,added:old?old.added:Date.now(),poster:curPoster});
@@ -176,7 +183,7 @@ async function focusFix(){
   try{await $("#cam").srcObject.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
 }
 $("#scan").onclick=async()=>{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg("Camera needs a secure (https) page. Try Photo instead.");return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg("Camera needs a secure (https) page. Type the number instead.");return}
   stopLive();msg("Hold the barcode flat inside the box, about 15–20 cm away, in good light.",true);
   const cons={video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}};
   $("#camwrap").hidden=false;
@@ -188,18 +195,9 @@ $("#scan").onclick=async()=>{
     }else if(window.ZXing){
       live=makeReader();setTimeout(focusFix,1000);
       await live.decodeFromConstraints(cons,"cam",res=>{if(res)gotCode(res.getText())});
-    }else{stopLive();msg("Scanner library didn’t load. Reload the page, or use Photo.")}
-  }catch(e){stopLive();msg("Couldn’t open the camera ("+(e.name||"error")+"). Allow camera access, or use Photo.")}
+    }else{stopLive();msg("Scanner library didn’t load. Reload the page.")}
+  }catch(e){stopLive();msg("Couldn’t open the camera ("+(e.name||"error")+"). Allow camera access, or type the number.")}
 };
-$("#photo").onclick=()=>$("#shot").click();
-$("#shot").onchange=async e=>{
-  const f=e.target.files[0];e.target.value="";if(!f)return;
-  const url=URL.createObjectURL(f);msg("Reading barcode…",true);
-  try{const r=await makeReader().decodeFromImageUrl(url);setBarcode(r.getText());msg("Read "+r.getText()+".",true)}
-  catch(err){msg("Couldn’t read that. Fill the frame with the barcode, hold steady, and use good light.")}
-  finally{URL.revokeObjectURL(url)}
-};
-
 /* ---------- title lookup (best effort: free UPCitemdb trial, ~100/day) ---------- */
 function parseTitle(raw){
   let format="";
@@ -208,14 +206,23 @@ function parseTitle(raw){
     .replace(/\s*[-:,]?\s*\b(blu-?ray|dvd)\b.*$/i,"").replace(/\s{2,}/g," ").trim();
   return{title:t||raw,format};
 }
-const POSTER_RE=/^\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png)$/;
+const POSTER_RE=/^\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png)$/,ART_RE=/^https:\/\/[^\s"'<>]+$/;
+const posterUrl=(p,w)=>ART_RE.test(p||"")?p:POSTER_RE.test(p||"")?"https://image.tmdb.org/t/p/"+w+p:"";
+const META_KEYS=["publisher","runtime","genre","director","actors","rated","plot","imdb"];
+const pickMeta=d=>Object.fromEntries(META_KEYS.filter(k=>d[k]).map(k=>[k,d[k]]));
 function posterImg(p,w){
-  if(!POSTER_RE.test(p||""))return "";
-  return el("img",{src:"https://image.tmdb.org/t/p/w185"+p,alt:"",loading:"lazy",style:"width:"+w+"px;border-radius:6px;flex:none;align-self:flex-start"});
+  const u=posterUrl(p,"w185");if(!u)return "";
+  return el("img",{src:u,alt:"",loading:"lazy",style:"width:"+w+"px;border-radius:6px;flex:none;align-self:flex-start"});
 }
 function showCands(list){
   $("#cands").replaceChildren(...list.map(x=>el("button",{class:"s",style:"margin:6px 6px 0 0;display:inline-flex;gap:8px;align-items:center;text-align:left",
-    onclick:()=>{$("#ti").value=x.title;if(x.year)$("#yr").value=x.year;curPoster=x.poster||"";$("#cands").replaceChildren();msg("Set to “"+x.title+"”"+(curPoster?" with its poster":"")+". Tap Add disc to save.",true)}},
+    onclick:()=>{
+      $("#ti").value=x.title;if(x.year)$("#yr").value=x.year;
+      if(["Blu-ray","DVD","4K UHD"].includes(x.format))$("#fm").value=x.format;
+      if(x.edition&&!$("#ed").value)$("#ed").value=x.edition;
+      if(x.barcode&&!$("#bc").value){$("#bc").value=x.barcode;checkDup()}
+      curPoster=x.poster||"";curMeta=x.meta||{};
+      $("#cands").replaceChildren();msg("Set to “"+x.title+"”"+(curPoster?" with its artwork":"")+". Tap Add disc to save.",true)}},
     posterImg(x.poster,34),x.title+(x.year?" ("+x.year+")":""))));
 }
 $("#lookup").onclick=async()=>{
@@ -224,16 +231,16 @@ $("#lookup").onclick=async()=>{
   if(!CODE||!configured()){msg("Connect to the library first.");return}
   msg("Looking up…",true);
   try{
-    const j=await api({action:"lookup",upc:t?"":c,title:t});
+    const j=await api({action:"lookup",upc:t?"":c,title:t,year:t?$("#yr").value.trim():""});
     if(!j.found){msg("No match found. Type the title.");return}
     if(!$("#ti").value&&j.title)$("#ti").value=j.title;
     if(j.year&&!$("#yr").value)$("#yr").value=j.year;
     if(j.edition&&!$("#ed").value)$("#ed").value=j.edition;
     if(j.format)$("#fm").value=j.format;
     const L=j.candidates||[];showCands(L);
-    if(j.exact&&L[0]&&L[0].poster)curPoster=L[0].poster;
-    msg(j.exact?"Found it"+(j.source==="upcmdb"?" in UPCMDB":"")+" and matched it on TMDB"+(curPoster?" with its poster":"")+". Check the details, then tap Add disc.":
-        L.length?"Tap the matching film below to set its title, year and poster, or keep what’s there.":
+    if(j.exact&&L[0]){curPoster=L[0].poster||"";curMeta=L[0].meta||{}}
+    msg(j.exact?"Found it in "+(j.source==="upcmdb"?"UPCMDB":"the database")+(curPoster?", with artwork":"")+". Check the details, then tap Add disc.":
+        L.length?"Tap the matching film below to set its details and artwork, or keep what’s there.":
         "Filled in from the barcode database. Check it, then tap Add disc.",true);
   }catch(e){
     msg(e.message==="limit"?"Free barcode lookup limit reached for today. Type a title and tap Look up again, or type it fully.":
@@ -241,9 +248,8 @@ $("#lookup").onclick=async()=>{
         "Lookup failed: "+e.message);
   }
 };
-
 $("#pf").onclick=async()=>{
-  const todo=discs.filter(d=>!POSTER_RE.test(d.poster||""));
+  const todo=discs.filter(d=>!posterUrl(d.poster,"w185"));
   if(!todo.length){msg("Every disc already has a poster.",true);return}
   if(!CODE||!configured()){msg("Connect to the library first.");return}
   const done=[];let n=0;
@@ -252,7 +258,7 @@ $("#pf").onclick=async()=>{
       msg("Finding posters… "+(++n)+" of "+todo.length,true);
       const j=await api({action:"lookup",upc:"",title:d.title,year:d.year||""});
       const hit=(j.candidates||[]).find(x=>x.poster);
-      if(hit){d.poster=hit.poster;done.push(d)}
+      if(hit){d.poster=hit.poster;if(!d.imdb&&hit.meta)Object.assign(d,Object.fromEntries(Object.entries(hit.meta).filter(([k,v])=>v&&!d[k])));done.push(d)}
     }
     render();await pushMany(done);
     msg("Added "+done.length+" poster(s). "+(done.length<todo.length?"The rest weren’t found; check the titles. ":"")+(done.length||!todo.length?"":"Is your TMDB key set in the Apps Script?"),true);
@@ -272,7 +278,7 @@ $("#bd").onclick=()=>{
 
 /* ---------- list ---------- */
 function edit(d){
-  editing=d.id;curPoster=d.poster||"";$("#bc").value=d.barcode||"";$("#ti").value=d.title;$("#fm").value=d.format;$("#yr").value=d.year||"";
+  editing=d.id;curPoster=d.poster||"";curMeta=pickMeta(d);$("#bc").value=d.barcode||"";$("#ti").value=d.title;$("#fm").value=d.format;$("#yr").value=d.year||"";
   $("#ed").value=d.edition||"";$("#cd").value=d.condition||"Like New";$("#pr").value=d.price==null?"":d.price;
   $("#sh").value=d.shelf||"";$("#wa").checked=!!d.watched;$("#save").textContent="Save changes";$("#cancel").hidden=false;
   checkDup();msg("Editing “"+d.title+"”.",true);window.scrollTo({top:0,behavior:"smooth"});
@@ -320,7 +326,7 @@ $("#rsf").onchange=async e=>{
       const x={id:String(d.id||"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),barcode:String(d.barcode||"").replace(/\D/g,""),
         title:d.title.trim(),format:["Blu-ray","DVD","4K UHD"].includes(d.format)?d.format:"Blu-ray",year:String(d.year||"").slice(0,4),
         edition:String(d.edition||""),condition:String(d.condition||"Like New"),price:d.price==null||d.price===""?null:+d.price||0,
-        shelf:String(d.shelf||""),watched:!!d.watched,added:+d.added||Date.now(),poster:/^\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png)$/.test(d.poster||"")?d.poster:""};
+        shelf:String(d.shelf||""),watched:!!d.watched,added:+d.added||Date.now(),poster:posterUrl(d.poster||"","w185")?d.poster:"",...Object.fromEntries(META_KEYS.map(k=>[k,String(d[k]||"")]))};
       const i=discs.findIndex(y=>y.id===x.id);if(i<0)discs.push(x);else discs[i]=x;touched.push(x);n++;
     }
     render();await pushMany(touched);msg("Restored "+n+" disc(s).",true);

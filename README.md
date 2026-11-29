@@ -1,4 +1,4 @@
-# Disc Shelf (Google Sheets edition)
+# Brit and Adam’s Movie Shelf (Google Sheets edition)
 
 A shared Blu-ray / DVD / 4K UHD library hosted on GitHub Pages. The data lives in a Google Sheet in **your** Google Drive, so anyone with the page link and the library code sees the same discs on any device, and you can open the sheet any time to view or edit it.
 
@@ -36,7 +36,7 @@ Upload `browse.html` next to `index.html`. It's a read-only page for looking thr
 - **Views:** poster grid (with a size slider), detailed list, or sortable table.
 - **Filters:** search, format chips, watched/unwatched, condition, shelf and decade.
 - **Sorting and grouping:** sort by title, year, date added, price, format, shelf or condition, ascending or descending; group by format, decade, shelf or watched. Clicking a table header also sorts.
-- **Extras:** tap any disc for full details, and "Surprise me" picks a random unwatched disc from whatever is showing. Your view and sort choices are remembered on each device.
+- **Extras:** tap any disc for full details (with an **Edit this disc** button that opens it in the tracker's edit form), and "Surprise me" picks a random unwatched disc from whatever is showing. Your view and sort choices are remembered on each device.
 - **Setup:** it uses the same library code. The page learns the Apps Script URL from the main page once it has been opened on that device; to skip that step, paste your URL into `SCRIPT_URL_OVERRIDE` near the top of the script in `browse.html`.
 
 ## Good to know
@@ -46,6 +46,7 @@ Upload `browse.html` next to `index.html`. It's a read-only page for looking thr
 - **Speed and limits:** Each action takes a second or two. The page refreshes every 60 seconds while visible. Free Google accounts have daily script limits that a disc collection won't come near.
 - **Scanning:** Camera scanning needs https (GitHub Pages provides it).
 - **Look up title:** Runs through your Apps Script, in this order. (1) With a barcode and no title it asks **UPCMDB**, a physical-media database, for the title, year, format, edition and IMDb ID. (2) If UPCMDB has no match, it falls back to a free general barcode database (about 100 lookups a day). (3) With a TMDB key it then matches the film on The Movie Database: exactly, using the IMDb ID, when UPCMDB found one, which also saves the poster; otherwise it shows up to five title matches to pick from. You can also type a rough title and tap Look up to get TMDB matches.
+- **Artwork and metadata:** UPCMDB is preferred for both. Its title, year, format, edition, genre, director, cast, runtime, rating, publisher, plot and IMDb ID are saved with each disc (new columns in your sheet), and its artwork is used whenever the API supplies an image. TMDB is only a fallback for posters it can't get from UPCMDB (matched by IMDb ID) and for titles UPCMDB doesn't know.
 - **UPCMDB key:** Get your API key from upcmdb.com/dashboard and paste it into `UPCMDB_KEY` at the top of `Code.gs` (it stays in your script, not on GitHub). A rejected key shows as "UPCMDB rejected the API key"; hitting the quota makes it fall back to the free database.
 - **TMDB key (optional, free for non-commercial use):** Create a TMDB account, request an API key under Settings > API, and paste the v3 key into `TMDB_KEY` at the top of `Code.gs` (it stays in your script, not on GitHub). TMDB's terms require attribution: the page includes their notice, and you should also show the TMDB logo in an About/Credits spot (see themoviedb.org/api-terms-of-use for the approved logos).
 - **Posters:** When you pick a TMDB match, its poster is saved with the disc (stored as a small path in a new `poster` column) and shown in the library. **Find missing posters** (bottom of the page) fills them in for discs that don't have one, using each disc's title and year. Posters load from TMDB's image servers.
