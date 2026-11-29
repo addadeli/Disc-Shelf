@@ -84,7 +84,7 @@ const el=(t,o={},...k)=>{const e=document.createElement(t);for(const[a,v]of Obje
 const norm=s=>String(s||"").replace(/\D/g,"").replace(/^0+/,"");
 const money=n=>"$"+(+n||0).toFixed(2);
 const LS="disc-shelf-v1";
-let discs=[],editing=null,pendingDel=null,curPoster="",curMeta={};
+let discs=[],editing=null,pendingDel=null,curPoster="",curMeta={},discImg="";
 
 /* ---------- storage ---------- */
 let CODE="";try{CODE=localStorage.getItem(LS+"-code")||""}catch(e){}
@@ -146,7 +146,7 @@ function checkDup(){
 function clearForm(){
   editing=null;["bc","ti","yr","ed","pr","sh"].forEach(i=>$("#"+i).value="");
   $("#wa").checked=false;$("#fm").selectedIndex=0;$("#cd").selectedIndex=0;
-  $("#save").textContent="Add disc";$("#cancel").hidden=true;$("#dup").textContent="";$("#cands").replaceChildren();curPoster="";curMeta={};
+  $("#save").textContent="Add disc";$("#cancel").hidden=true;$("#dup").textContent="";$("#cands").replaceChildren();curPoster="";curMeta={};discImg="";
 }
 $("#bc").addEventListener("input",checkDup);
 $("#bc").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();checkDup();$("#ti").focus()}});
@@ -221,7 +221,7 @@ function showCands(list){
       if(["Blu-ray","DVD","4K UHD"].includes(x.format))$("#fm").value=x.format;
       if(x.edition&&!$("#ed").value)$("#ed").value=x.edition;
       if(x.barcode&&!$("#bc").value){$("#bc").value=x.barcode;checkDup()}
-      curPoster=x.poster||"";curMeta=x.meta||{};
+      curPoster=discImg||x.poster||"";curMeta=x.meta||{};
       $("#cands").replaceChildren();msg("Set to “"+x.title+"”"+(curPoster?" with its artwork":"")+". Tap Add disc to save.",true)}},
     posterImg(x.poster,34),x.title+(x.year?" ("+x.year+")":""))));
 }
@@ -233,13 +233,14 @@ $("#lookup").onclick=async()=>{
   try{
     const j=await api({action:"lookup",upc:t?"":c,title:t,year:t?$("#yr").value.trim():""});
     if(!j.found){msg("No match found. Type the title.");return}
+    discImg=j.image||"";if(!j.exact&&discImg)curPoster=discImg;
     if(!$("#ti").value&&j.title)$("#ti").value=j.title;
     if(j.year&&!$("#yr").value)$("#yr").value=j.year;
     if(j.edition&&!$("#ed").value)$("#ed").value=j.edition;
     if(j.format)$("#fm").value=j.format;
     const L=j.candidates||[];showCands(L);
     if(j.exact&&L[0]){curPoster=L[0].poster||"";curMeta=L[0].meta||{}}
-    msg(j.exact?"Found it in "+(j.source==="upcmdb"?"UPCMDB":"the database")+(curPoster?", with artwork":"")+". Check the details, then tap Add disc.":
+    msg(j.exact?"Found it in "+(j.source==="upcmdb"?"UPCMDB":"the database")+(curPoster?" (artwork: "+(j.artSource||"found")+")":"")+". Check the details, then tap Add disc.":
         L.length?"Tap the matching film below to set its details and artwork, or keep what’s there.":
         "Filled in from the barcode database. Check it, then tap Add disc.",true);
   }catch(e){
