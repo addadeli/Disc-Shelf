@@ -34,6 +34,7 @@ video{object-fit:cover}
 .box{position:absolute;inset:28% 8%;border:2px solid #fff;border-radius:8px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 </style></head><body><main>
 <h1>📀 Shared Disc Shelf</h1>
+<div class="meta" style="margin:-6px 0 10px"><a href="browse.html" style="color:var(--acc)">Browse the library →</a></div>
 <div class="card" id="gate" hidden><b>Shared library</b><div class="meta" id="gatemsg" style="margin-top:4px"></div>
  <div class="row" id="gaterow" style="margin-top:8px"><div><label for="code">Library code</label><input id="code" type="password" autocomplete="off"></div><button class="p" id="connect">Connect</button></div></div>
 <div class="stats" id="stats"></div>
@@ -110,6 +111,7 @@ async function removeDisc(id){
 function lock(t,showCode){document.body.classList.add("locked");$("#gate").hidden=false;$("#gatemsg").textContent=t;$("#gaterow").hidden=!showCode}
 function boot(){
   if(!configured()){lock("Setup needed: open index.html and set SCRIPT_URL to your Apps Script web app URL (see the README).",false);return}
+  try{localStorage.setItem(LS+"-url",SCRIPT_URL)}catch(e){}
   if(!CODE){lock("Enter the library code to open the shared library.",true);return}
   document.body.classList.remove("locked");$("#gate").hidden=true;pull();
 }

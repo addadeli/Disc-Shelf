@@ -31,6 +31,14 @@ const SCRIPT_URL="https://script.google.com/macros/s/YOUR-DEPLOYMENT-ID/exec";
 ### 4. Share
 Give the other person the page link and the library code. They enter the code once per device.
 
+## Browse page (`browse.html`)
+Upload `browse.html` next to `index.html`. It's a read-only page for looking through the library (the tracker has a "Browse the library" link to it, and it links back).
+- **Views:** poster grid (with a size slider), detailed list, or sortable table.
+- **Filters:** search, format chips, watched/unwatched, condition, shelf and decade.
+- **Sorting and grouping:** sort by title, year, date added, price, format, shelf or condition, ascending or descending; group by format, decade, shelf or watched. Clicking a table header also sorts.
+- **Extras:** tap any disc for full details, and "Surprise me" picks a random unwatched disc from whatever is showing. Your view and sort choices are remembered on each device.
+- **Setup:** it uses the same library code. The page learns the Apps Script URL from the main page once it has been opened on that device; to skip that step, paste your URL into `SCRIPT_URL_OVERRIDE` near the top of the script in `browse.html`.
+
 ## Good to know
 - **Access:** The web app is reachable by anyone who has its URL, but the script rejects requests without the right library code. Anyone with the code can add, edit and delete discs. Use a long passphrase and share it only with people you trust. Don't put the code in GitHub.
 - **Changing the script:** After editing `Code.gs`, use **Deploy > Manage deployments > Edit > New version** so the live URL picks up the change. Changing the library code works the same way.

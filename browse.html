@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Browse · Shared Disc Shelf</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#1b2130;--mut:#667086;--line:#dde1e9;--acc:#2b5cff;--on:#fff;--bad:#c62828;--ok:#1b7f3b}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12151c;--card:#1b2029;--ink:#e8ebf2;--mut:#98a1b3;--line:#2b3240;--acc:#7b98ff;--on:#0b1020;--bad:#ff8a80;--ok:#6fd48f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 4px}h2{font-size:15px}
+a{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.meta{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:8px}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}
+button.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button.on,.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.chip{border-radius:99px;padding:5px 12px;font-size:13px}
+#q{flex:1 1 220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w,150px),1fr));gap:12px}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.tile img,.noposter{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+.noposter{display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:600;background:var(--bg);color:var(--mut);font-size:13px}
+.cap{padding:6px 8px;font-size:12px}.cap b{display:block;font-size:13px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cap span{color:var(--mut)}
+.seen img,.seen .noposter{opacity:.5}
+.badge{position:absolute;top:6px;right:6px;background:var(--ok);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:700}
+.li{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.li img,.li .np{width:60px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;flex:none;background:var(--bg)}
+.li h3{margin:0;font-size:15px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);margin-right:6px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{cursor:pointer;color:var(--mut);font-size:12px;position:sticky;top:0;background:var(--card)}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg)}
+.gh{margin:18px 2px 8px;color:var(--mut);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:560px;width:calc(100% - 28px);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.kv{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}
+.locked main>*:not(#gate):not(h1){display:none}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin:20px 0}
+</style></head><body><main>
+<h1>📀 Browse the library</h1>
+<div class="meta" style="margin-bottom:10px"><a href="index.html">← Back to the tracker</a></div>
+
+<div class="card" id="gate" hidden><b>Shared library</b><div class="meta" id="gatemsg" style="margin-top:4px"></div>
+ <div class="row" id="gaterow"><input id="code" type="password" autocomplete="off" placeholder="Library code"><button class="p" id="connect">Connect</button></div></div>
+
+<div class="card">
+ <div class="row">
+  <input id="q" placeholder="Search title, edition, shelf, barcode…">
+  <div class="seg" id="views"><button data-v="grid">Posters</button><button data-v="list">List</button><button data-v="table">Table</button></div>
+ </div>
+ <div class="row">
+  <select id="sort"><option value="title">Sort: title</option><option value="year">Sort: year</option><option value="added">Sort: date added</option><option value="price">Sort: price</option><option value="format">Sort: format</option><option value="shelf">Sort: shelf</option><option value="condition">Sort: condition</option></select>
+  <button id="dir"></button>
+  <select id="grp"><option value="">No grouping</option><option value="format">Group by format</option><option value="decade">Group by decade</option><option value="shelf">Group by shelf</option><option value="watched">Group by watched</option></select>
+  <label class="meta" id="sizewrap" style="display:flex;gap:6px;align-items:center">Size <input id="size" type="range" min="100" max="260" step="10"></label>
+ </div>
+ <div class="row">
+  <span id="chips" class="row"></span>
+  <select id="fw"><option value="">Watched &amp; unwatched</option><option value="n">Unwatched</option><option value="y">Watched</option></select>
+  <select id="fc"></select><select id="fs"></select><select id="fd"></select>
+  <button id="clear">Clear filters</button>
+  <button id="surprise">🎲 Surprise me</button>
+  <button id="refresh">↻</button>
+ </div>
+</div>
+<div class="meta" id="summary" style="margin:0 2px 10px"></div>
+<div id="out"></div>
+<dialog id="dlg"><div id="dlgbody"></div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="p" id="dlgx">Close</button></div></dialog>
+<div class="foot">This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
+</main>
+<script>
+/* Optional: paste your Apps Script web app URL here. If left blank, the URL saved by the main page on this device is used. */
+const SCRIPT_URL_OVERRIDE="https://script.google.com/macros/s/AKfycbzJDZZZos9SWh4lntK3MdxOsB0rXhS_K0wmCfShng8gSsTbCeNxWbJL0jLkPdD_FQsc/exec";
+const $=s=>document.querySelector(s);
+const el=(t,o={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(o)){if(a==="class")e.className=v;else if(a==="text")e.textContent=v;else if(a.startsWith("on"))e[a]=v;else e.setAttribute(a,v)}k.flat().forEach(c=>e.append(c));return e};
+const LS="disc-shelf-v1";
+const money=n=>"$"+(+n||0).toFixed(2);
+const COND=["New/Sealed","Like New","Good","Fair","Poor"],FORMATS=["Blu-ray","DVD","4K UHD"];
+const POSTER_RE=/^\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png)$/;
+const posterUrl=(p,w)=>POSTER_RE.test(p||"")?"https://image.tmdb.org/t/p/"+w+p:"";
+let URLX=SCRIPT_URL_OVERRIDE,CODE="";
+try{URLX=URLX||localStorage.getItem(LS+"-url")||"";CODE=localStorage.getItem(LS+"-code")||""}catch(e){}
+const configured=()=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(URLX)&&!/YOUR-/.test(URLX);
+
+let discs=[],P={view:"grid",sort:"title",dir:"asc",group:"",size:150};
+try{Object.assign(P,JSON.parse(localStorage.getItem(LS+"-browse")||"{}"))}catch(e){}
+const F={q:"",fmts:new Set(),w:"",cond:"",shelf:"",dec:""};
+const savePrefs=()=>{try{localStorage.setItem(LS+"-browse",JSON.stringify(P))}catch(e){}};
+
+/* ---------- data ---------- */
+async function api(body,code=CODE){
+  const r=await fetch(URLX,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,code})});
+  let j;try{j=await r.json()}catch(e){throw new Error("the sheet script didn’t answer")}
+  if(!j.ok)throw new Error(j.error==="bad code"?"wrong library code":(j.error||"error"));
+  return j;
+}
+async function pull(){
+  try{const j=await api({action:"list"});discs=(j.discs||[]).filter(d=>d&&d.title);fillFilters();render()}
+  catch(e){$("#summary").textContent="Couldn’t load the library: "+e.message}
+}
+function lock(t,show){document.body.classList.add("locked");$("#gate").hidden=false;$("#gatemsg").textContent=t;$("#gaterow").hidden=!show}
+function boot(){
+  if(!configured()){lock("Open the main tracker page once on this device (or set SCRIPT_URL_OVERRIDE in browse.html) so this page knows where the library is.",false);return}
+  if(!CODE){lock("Enter the library code to open the shared library.",true);return}
+  document.body.classList.remove("locked");$("#gate").hidden=true;pull();
+}
+$("#connect").onclick=async()=>{
+  const c=$("#code").value.trim();if(!c)return;
+  $("#gatemsg").textContent="Checking…";
+  try{await api({action:"ping"},c);CODE=c;try{localStorage.setItem(LS+"-code",c)}catch(e){}boot()}
+  catch(e){$("#gatemsg").textContent="Couldn’t connect: "+e.message}
+};
+
+/* ---------- filtering, sorting, grouping ---------- */
+const art=s=>String(s||"").toLowerCase().replace(/^(the|a|an)\s+/,"");
+const dec=d=>+d.year?Math.floor(+d.year/10)*10+"s":"";
+function filtered(){
+  const q=F.q.trim().toLowerCase();
+  return discs.filter(d=>(!F.fmts.size||F.fmts.has(d.format))&&(!F.w||(F.w==="y")===!!d.watched)&&
+    (!F.cond||d.condition===F.cond)&&(!F.shelf||d.shelf===F.shelf)&&(!F.dec||dec(d)===F.dec)&&
+    (!q||[d.title,d.edition,d.shelf,d.barcode,d.year].join(" ").toLowerCase().includes(q)));
+}
+const keys={title:d=>art(d.title),year:d=>+d.year||null,added:d=>d.added||null,price:d=>d.price==null?null:+d.price,
+  format:d=>d.format||null,shelf:d=>String(d.shelf||"").toLowerCase()||null,condition:d=>{const i=COND.indexOf(d.condition);return i<0?null:i}};
+function sorted(L){
+  const f=keys[P.sort],dir=P.dir==="asc"?1:-1;
+  return L.slice().sort((a,b)=>{
+    const x=f(a),y=f(b),tie=art(a.title).localeCompare(art(b.title));
+    if(x==null&&y==null)return tie;if(x==null)return 1;if(y==null)return -1;
+    const r=typeof x==="string"?x.localeCompare(y,undefined,{numeric:true}):x-y;
+    return r?r*dir:tie;
+  });
+}
+function groupOf(d){
+  return P.group==="format"?d.format||"Other":P.group==="decade"?dec(d)||"Unknown year":
+    P.group==="shelf"?d.shelf||"No shelf":d.watched?"Watched":"Unwatched";
+}
+function groups(L){
+  if(!P.group)return[["",L]];
+  const m=new Map();L.forEach(d=>{const k=groupOf(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)});
+  const last=k=>/^(Unknown|No shelf|Other)/.test(k);
+  return[...m.entries()].sort((a,b)=>last(a[0])-last(b[0])||
+    (P.group==="decade"?(parseInt(a[0])-parseInt(b[0]))*(P.dir==="asc"?1:-1):a[0].localeCompare(b[0],undefined,{numeric:true})));
+}
+
+/* ---------- rendering ---------- */
+function tile(d){
+  const p=posterUrl(d.poster,"w342");
+  return el("div",{class:"tile"+(d.watched?" seen":""),onclick:()=>openDisc(d)},
+    p?el("img",{src:p,alt:d.title,loading:"lazy"}):el("div",{class:"noposter",text:d.title}),
+    el("div",{class:"cap"},el("b",{text:d.title}),el("span",{text:[d.year,d.format].filter(Boolean).join(" · ")})),
+    d.watched?el("span",{class:"badge",text:"✓"}):"");
+}
+function item(d){
+  const p=posterUrl(d.poster,"w185");
+  const meta=[d.year,d.condition,d.price!=null?money(d.price):"",d.shelf?"Shelf: "+d.shelf:""].filter(Boolean).join(" · ");
+  return el("div",{class:"card li",onclick:()=>openDisc(d)},
+    p?el("img",{src:p,alt:"",loading:"lazy"}):el("div",{class:"np"}),
+    el("div",{style:"flex:1;min-width:0"},el("h3",{},el("span",{class:"tag",text:d.format}),d.title),
+      el("div",{class:"meta",text:meta}),d.edition?el("div",{class:"meta",text:d.edition}):""),
+    d.watched?el("span",{class:"tag",style:"border-color:var(--ok);color:var(--ok)",text:"✓ Watched"}):"");
+}
+const COLS=[["Title","title"],["Year","year"],["Format","format"],["Condition","condition"],["Shelf","shelf"],["Price","price"],["Added","added"],["Watched",""]];
+function table(L){
+  const arrow=k=>P.sort===k?(P.dir==="asc"?" ▲":" ▼"):"";
+  return el("div",{class:"card tw"},el("table",{},
+    el("thead",{},el("tr",{},...COLS.map(([h,k])=>el("th",{text:h+arrow(k),onclick:k?()=>{
+      if(P.sort===k)P.dir=P.dir==="asc"?"desc":"asc";else{P.sort=k;P.dir="asc"}savePrefs();syncControls();render()}:null})))),
+    el("tbody",{},...L.map(d=>el("tr",{onclick:()=>openDisc(d)},
+      el("td",{text:d.title}),el("td",{text:d.year||""}),el("td",{text:d.format||""}),el("td",{text:d.condition||""}),
+      el("td",{text:d.shelf||""}),el("td",{text:d.price!=null?money(d.price):""}),
+      el("td",{text:d.added?new Date(d.added).toLocaleDateString():""}),el("td",{text:d.watched?"✓":""}))))));
+}
+function render(){
+  const L=sorted(filtered()),spent=L.reduce((s,d)=>s+(+d.price||0),0);
+  $("#summary").textContent="Showing "+L.length+" of "+discs.length+" · "+L.filter(d=>!d.watched).length+" unwatched"+(spent?" · "+money(spent)+" paid":"");
+  const out=$("#out");
+  if(!L.length){out.replaceChildren(el("div",{class:"card meta",text:discs.length?"Nothing matches those filters.":"No discs yet."}));return}
+  out.replaceChildren(...groups(L).flatMap(([name,list])=>[
+    name?el("div",{class:"gh",text:name+" ("+list.length+")"}):"",
+    P.view==="grid"?el("div",{class:"grid"},...list.map(tile)):P.view==="list"?el("div",{},...list.map(item)):table(list)]));
+}
+function openDisc(d,label){
+  const p=posterUrl(d.poster,"w342");
+  const rows=[["Format",d.format],["Year",d.year],["Edition",d.edition],["Condition",d.condition],["Shelf",d.shelf],
+    ["Price",d.price!=null?money(d.price):""],["Barcode",d.barcode],["Watched",d.watched?"Yes":"No"]].filter(r=>r[1]);
+  $("#dlgbody").replaceChildren(label?el("div",{class:"meta",text:label}):"",
+    el("div",{class:"row",style:"align-items:flex-start;flex-wrap:nowrap"},
+      p?el("img",{src:p,alt:"",style:"width:140px;border-radius:8px;flex:none"}):"",
+      el("div",{style:"flex:1;min-width:0"},el("h2",{style:"margin:0 0 8px",text:d.title}),
+        ...rows.map(r=>el("div",{class:"kv"},el("span",{class:"meta",text:r[0]}),el("span",{text:String(r[1])}))))));
+  $("#dlg").showModal();
+}
+$("#dlgx").onclick=()=>$("#dlg").close();
+
+/* ---------- controls ---------- */
+function fillSel(id,vals,label,cur){
+  const s=$(id);s.replaceChildren(el("option",{value:"",text:label}),...vals.map(v=>el("option",{value:v,text:v})));
+  s.value=vals.includes(cur)?cur:"";return s.value;
+}
+function fillFilters(){
+  F.cond=fillSel("#fc",COND.filter(c=>discs.some(d=>d.condition===c)),"Any condition",F.cond);
+  F.shelf=fillSel("#fs",[...new Set(discs.map(d=>d.shelf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),"Any shelf",F.shelf);
+  F.dec=fillSel("#fd",[...new Set(discs.map(dec).filter(Boolean))].sort(),"Any decade",F.dec);
+}
+function syncControls(){
+  document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===P.view));
+  $("#sort").value=P.sort;$("#grp").value=P.group;$("#size").value=P.size;
+  $("#dir").textContent=P.dir==="asc"?"▲ Ascending":"▼ Descending";
+  $("#sizewrap").style.display=P.view==="grid"?"flex":"none";
+  document.documentElement.style.setProperty("--w",P.size+"px");
+}
+$("#chips").replaceChildren(...FORMATS.map(f=>el("button",{class:"chip",text:f,onclick:e=>{
+  F.fmts.has(f)?F.fmts.delete(f):F.fmts.add(f);e.target.classList.toggle("on",F.fmts.has(f));render()}})));
+document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>{P.view=b.dataset.v;savePrefs();syncControls();render()});
+$("#q").oninput=e=>{F.q=e.target.value;render()};
+$("#sort").onchange=e=>{P.sort=e.target.value;savePrefs();syncControls();render()};
+$("#dir").onclick=()=>{P.dir=P.dir==="asc"?"desc":"asc";savePrefs();syncControls();render()};
+$("#grp").onchange=e=>{P.group=e.target.value;savePrefs();render()};
+$("#size").oninput=e=>{P.size=+e.target.value;savePrefs();syncControls()};
+$("#fw").onchange=e=>{F.w=e.target.value;render()};
+$("#fc").onchange=e=>{F.cond=e.target.value;render()};
+$("#fs").onchange=e=>{F.shelf=e.target.value;render()};
+$("#fd").onchange=e=>{F.dec=e.target.value;render()};
+$("#clear").onclick=()=>{
+  Object.assign(F,{q:"",fmts:new Set(),w:"",cond:"",shelf:"",dec:""});
+  $("#q").value="";$("#fw").value="";["#fc","#fs","#fd"].forEach(i=>$(i).value="");
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));render();
+};
+$("#surprise").onclick=()=>{
+  const L=filtered(),pool=L.filter(d=>!d.watched).length?L.filter(d=>!d.watched):L;
+  if(!pool.length)return;
+  openDisc(pool[Math.floor(Math.random()*pool.length)],"Tonight’s pick (from what’s showing)");
+};
+$("#refresh").onclick=pull;
+setInterval(()=>{if(!document.hidden&&CODE&&configured())pull()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CODE&&configured())pull()});
+syncControls();boot();
+</script></body></html>
