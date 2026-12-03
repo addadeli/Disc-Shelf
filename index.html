@@ -33,6 +33,9 @@ video{width:100%;max-height:260px;border-radius:10px;background:#000}
 video{object-fit:cover}
 .box{position:absolute;inset:28% 8%;border:2px solid #fff;border-radius:8px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 .bigbtn{display:block;text-align:center;padding:14px 16px;margin:2px 0 14px;border-radius:12px;background:var(--acc);color:var(--on);font-weight:700;font-size:17px;text-decoration:none}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:6px}
+.gal button{padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);text-align:center}
+.gal img{width:100%;display:block}
 </style></head><body><main>
 <h1>📀 Brit and Adam’s Movie Shelf</h1>
 <a href="browse.html" class="bigbtn">📚 Browse the library</a>
@@ -46,6 +49,8 @@ video{object-fit:cover}
  <div id="camwrap" hidden style="margin-top:8px"><div style="position:relative;overflow:hidden;border-radius:10px"><video id="cam" playsinline muted></video><div class="box"></div></div><button class="s" id="stopcam" style="margin-top:6px">Stop camera</button></div>
  <div class="warn" id="dup"></div>
  <div id="cands"></div>
+ <div class="row" style="margin-top:8px"><div id="artprev"></div><button id="artpick">Browse posters</button><button id="arturl">Use image URL</button><button id="artclr">Remove</button></div>
+ <div id="gallery"></div>
  <div class="grid">
   <div class="full"><label for="ti">Title</label><input id="ti" autocomplete="off"></div>
   <div><label for="fm">Format</label><select id="fm"><option>Blu-ray</option><option>DVD</option><option>4K UHD</option></select></div>
@@ -146,7 +151,7 @@ function checkDup(){
 function clearForm(){
   editing=null;["bc","ti","yr","ed","pr","sh"].forEach(i=>$("#"+i).value="");
   $("#wa").checked=false;$("#fm").selectedIndex=0;$("#cd").selectedIndex=0;
-  $("#save").textContent="Add disc";$("#cancel").hidden=true;$("#dup").textContent="";$("#cands").replaceChildren();curPoster="";curMeta={};discImg="";
+  $("#save").textContent="Add disc";$("#cancel").hidden=true;$("#dup").textContent="";$("#cands").replaceChildren();curPoster="";curMeta={};discImg="";renderArt();
 }
 $("#bc").addEventListener("input",checkDup);
 $("#bc").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();checkDup();$("#ti").focus()}});
@@ -221,7 +226,7 @@ function showCands(list){
       if(["Blu-ray","DVD","4K UHD"].includes(x.format))$("#fm").value=x.format;
       if(x.edition&&!$("#ed").value)$("#ed").value=x.edition;
       if(x.barcode&&!$("#bc").value){$("#bc").value=x.barcode;checkDup()}
-      curPoster=discImg||x.poster||"";curMeta=x.meta||{};
+      curPoster=discImg||x.poster||"";curMeta=x.meta||{};renderArt();
       $("#cands").replaceChildren();msg("Set to “"+x.title+"”"+(curPoster?" with its artwork":"")+". Tap Add disc to save.",true)}},
     posterImg(x.poster,34),x.title+(x.year?" ("+x.year+")":""))));
 }
@@ -240,6 +245,7 @@ $("#lookup").onclick=async()=>{
     if(j.format)$("#fm").value=j.format;
     const L=j.candidates||[];showCands(L);
     if(j.exact&&L[0]){curPoster=L[0].poster||"";curMeta=L[0].meta||{}}
+    renderArt();
     msg(j.exact?"Found it in "+(j.source==="upcmdb"?"UPCMDB":"the database")+(curPoster?" (artwork: "+(j.artSource||"found")+")":"")+". Check the details, then tap Add disc.":
         L.length?"Tap the matching film below to set its details and artwork, or keep what’s there.":
         "Filled in from the barcode database. Check it, then tap Add disc.",true);
@@ -269,6 +275,45 @@ $("#pf").onclick=async()=>{
   }
 };
 
+/* ---------- artwork: browse every TMDB poster for the film, or paste an image address ---------- */
+let galAll=false;
+function renderArt(){
+  const u=posterUrl(curPoster,"w185");
+  $("#artprev").replaceChildren(u?el("img",{src:u,alt:"",style:"width:56px;border-radius:6px;display:block"}):el("span",{class:"meta",text:"No artwork yet"}));
+}
+async function openGallery(){
+  const t=$("#ti").value.trim(),imdb=curMeta.imdb||"";
+  if(!t&&!imdb){msg("Add a title first (or scan or look up the disc).");return}
+  if(!CODE||!configured()){msg("Connect to the library first.");return}
+  $("#gallery").replaceChildren(el("div",{class:"meta",text:"Loading posters…"}));
+  try{
+    const j=await api({action:"posters",imdb,title:t,year:$("#yr").value.trim(),all:galAll});
+    if(!j.found||!(j.posters||[]).length){$("#gallery").replaceChildren(el("div",{class:"meta",text:"No posters found on TMDB for that title."}));return}
+    const all=el("input",{type:"checkbox",style:"width:auto"});all.checked=galAll;
+    all.onchange=()=>{galAll=all.checked;openGallery()};
+    $("#gallery").replaceChildren(
+      el("div",{class:"meta",text:"Posters for "+j.title+(j.year?" ("+j.year+")":"")+". Tap one to use it. Wrong film? Fix the title or year above and try again."}),
+      el("label",{style:"display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink);margin:6px 0"},all,"Include other languages"),
+      el("div",{class:"gal"},...j.posters.map(p=>el("button",{onclick:()=>{
+        curPoster=p.path;renderArt();$("#gallery").replaceChildren();msg("Artwork set. Tap Add disc (or Save changes) to keep it.",true)}},
+        el("img",{src:"https://image.tmdb.org/t/p/w185"+p.path,alt:"",loading:"lazy"}),el("span",{class:"meta",text:p.lang||"no text"})))),
+      el("button",{class:"s",style:"margin-top:8px",text:"Close",onclick:()=>$("#gallery").replaceChildren()}));
+  }catch(e){
+    $("#gallery").replaceChildren(el("div",{class:"warn",text:e.message==="no TMDB key"?"Add your TMDB key to the Apps Script to browse posters.":
+      e.message==="unknown action"?"Update the Apps Script and redeploy it (see the README).":"Couldn’t load posters: "+e.message}));
+  }
+}
+$("#artpick").onclick=openGallery;
+$("#arturl").onclick=()=>{
+  const u=(prompt("Paste the web address of the cover image (it must start with https://)")||"").trim();
+  if(!u)return;
+  if(!ART_RE.test(u)){msg("That doesn’t look like a secure image address (https://…).");return}
+  curPoster=u;renderArt();
+  msg("Artwork set from that address. If the preview is blank, that site doesn’t allow its images to be shown here. Tap Add disc (or Save changes) to keep it.",true);
+};
+$("#artclr").onclick=()=>{curPoster="";renderArt()};
+renderArt();
+
 /* ---------- open the Blu-ray.com search for this barcode (you read the result, no automated scraping) ---------- */
 $("#bd").onclick=()=>{
   const c=$("#bc").value.replace(/\D/g,"");
@@ -279,7 +324,7 @@ $("#bd").onclick=()=>{
 
 /* ---------- list ---------- */
 function edit(d){
-  editing=d.id;curPoster=d.poster||"";curMeta=pickMeta(d);$("#bc").value=d.barcode||"";$("#ti").value=d.title;$("#fm").value=d.format;$("#yr").value=d.year||"";
+  editing=d.id;curPoster=d.poster||"";curMeta=pickMeta(d);renderArt();$("#bc").value=d.barcode||"";$("#ti").value=d.title;$("#fm").value=d.format;$("#yr").value=d.year||"";
   $("#ed").value=d.edition||"";$("#cd").value=d.condition||"Like New";$("#pr").value=d.price==null?"":d.price;
   $("#sh").value=d.shelf||"";$("#wa").checked=!!d.watched;$("#save").textContent="Save changes";$("#cancel").hidden=false;
   checkDup();msg("Editing “"+d.title+"”.",true);window.scrollTo({top:0,behavior:"smooth"});
