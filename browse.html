@@ -69,19 +69,19 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <span id="chips" class="row"></span>
   <select id="fw"><option value="">Watched &amp; unwatched</option><option value="n">Unwatched</option><option value="y">Watched</option></select>
   <select id="fc"></select><select id="fs"></select><select id="fd"></select>
-  <button id="clear">Clear filters</button>
-  <button id="surprise">🎲 Surprise me</button>
+  <button id="clear">Clear Filters</button>
+  <button id="surprise">🎲 Surprise Me</button>
   <button id="refresh">↻</button>
  </div>
 </div>
 <div class="meta" id="summary" style="margin:0 2px 10px"></div>
 <div id="out"></div>
-<dialog id="dlg"><div id="dlgbody"></div><div class="row" style="margin-top:12px;justify-content:flex-end"><a class="btn" id="editlink" href="index.html">✎ Edit this disc</a><button class="p" id="dlgx">Close</button></div></dialog>
+<dialog id="dlg"><div id="dlgbody"></div><div class="row" style="margin-top:12px;justify-content:flex-end"><a class="btn" id="editlink" href="index.html">✎ Edit This Disc</a><button class="p" id="dlgx">Close</button></div></dialog>
 <div class="foot">This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
 </main>
 <script>
 /* Optional: paste your Apps Script web app URL here. If left blank, the URL saved by the main page on this device is used. */
-const SCRIPT_URL_OVERRIDE="https://script.google.com/macros/s/AKfycbzJDZZZos9SWh4lntK3MdxOsB0rXhS_K0wmCfShng8gSsTbCeNxWbJL0jLkPdD_FQsc/exec";
+const SCRIPT_URL_OVERRIDE="";
 const $=s=>document.querySelector(s);
 const el=(t,o={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(o)){if(a==="class")e.className=v;else if(a==="text")e.textContent=v;else if(a.startsWith("on"))e[a]=v;else e.setAttribute(a,v)}k.flat().forEach(c=>e.append(c));return e};
 const LS="disc-shelf-v1";

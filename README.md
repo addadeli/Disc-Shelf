@@ -31,6 +31,13 @@ const SCRIPT_URL="https://script.google.com/macros/s/YOUR-DEPLOYMENT-ID/exec";
 ### 4. Share
 Give the other person the page link and the library code. They enter the code once per device.
 
+## Main page tips
+- **Collapsible sections:** **Add Disc** and **Library** each fold open and closed, and the page remembers how you left them on each device. Fold the library away while scanning a stack of discs.
+- **One box for barcode or title:** Type or scan digits and the page treats them as a barcode; type words and it treats them as a title. The barcode is kept and shown under the box.
+- **Scan flow:** After a live scan (or a hardware scanner's Enter key), the camera stops, the cursor is dropped so no keyboard pops up, and **Look Up Title** runs automatically. Adding a disc also clears the form without putting the cursor in any box.
+- **Library views:** **Cards**, **Compact** (one line per disc) or **Posters** (grid). Group by letter, format, decade or shelf, and tap a jump chip to go straight to that group. Tap a disc in the compact or poster view to edit it. **Delete Disc** is in the edit form.
+- **Updating the page:** If `SCRIPT_URL` is left as the placeholder, the page uses the web app address it saved earlier on that device, so you don't have to re-enter it on devices you've already used.
+
 ## Browse page (`browse.html`)
 Upload `browse.html` next to `index.html`. It's a read-only page for looking through the library (the tracker has a "Browse the library" link to it, and it links back).
 - **Views:** poster grid (with a size slider), detailed list, or sortable table.

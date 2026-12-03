@@ -9,70 +9,109 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 main{max-width:760px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:4px 0 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .stat b{display:block;font-size:20px}.stat span{color:var(--mut);font-size:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.full{grid-column:1/-1}
 label{font-size:12px;color:var(--mut);display:block;margin-bottom:2px}
 input,select,button,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
 button{cursor:pointer;width:auto}
 button.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
 button.s{padding:5px 9px;font-size:13px}
-.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.row>div{flex:1 1 160px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.bar>*{flex:1 1 120px}
-.disc{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
-.disc h3{margin:0;font-size:16px}.meta{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row+.row{margin-top:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.bar>*{flex:1 1 120px}
+.meta{color:var(--mut);font-size:13px}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);margin-right:6px}
-.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .warn{color:var(--bad);font-size:13px;min-height:18px}.ok{color:var(--ok)}
-video{width:100%;max-height:260px;border-radius:10px;background:#000}
-.foot{color:var(--mut);font-size:12px;text-align:center;margin:18px 0}
-.w{opacity:.6}
-.locked main>*:not(#gate):not(h1){display:none}
-video{object-fit:cover}
+video{width:100%;max-height:260px;border-radius:10px;background:#000;object-fit:cover}
 .box{position:absolute;inset:28% 8%;border:2px solid #fff;border-radius:8px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin:18px 0}
+.locked main>*:not(#gate):not(h1){display:none}
 .bigbtn{display:block;text-align:center;padding:14px 16px;margin:2px 0 14px;border-radius:12px;background:var(--acc);color:var(--on);font-weight:700;font-size:17px;text-decoration:none}
+/* collapsible sections */
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:14px 0}
+.sec>summary{list-style:none;cursor:pointer;padding:14px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:"▾";color:var(--mut)}
+.sec:not([open])>summary::after{content:"▸"}
+.secbody{padding:0 14px 14px}
+/* poster picker */
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:6px}
 .gal button{padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);text-align:center}
 .gal img{width:100%;display:block}
+/* library views */
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button.on,.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.chip{border-radius:99px;padding:4px 11px;font-size:13px}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.gh{margin:14px 2px 8px;color:var(--mut);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.item{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.item h3{margin:0;font-size:16px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.crow{display:flex;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.crow .ct{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
+.tile{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.tile img,.noposter{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+.noposter{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-weight:600;color:var(--mut);font-size:12px}
+.cap{padding:5px 7px;font-size:12px}.cap b{display:block;font-size:12px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cap span{color:var(--mut)}
+.badge{position:absolute;top:5px;right:5px;background:var(--ok);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:700}
+.w{opacity:.6}
 </style></head><body><main>
 <h1>📀 Brit and Adam’s Movie Shelf</h1>
-<a href="browse.html" class="bigbtn">📚 Browse the library</a>
-<div class="card" id="gate" hidden><b>Shared library</b><div class="meta" id="gatemsg" style="margin-top:4px"></div>
- <div class="row" id="gaterow" style="margin-top:8px"><div><label for="code">Library code</label><input id="code" type="password" autocomplete="off"></div><button class="p" id="connect">Connect</button></div></div>
+<a href="browse.html" class="bigbtn">📚 Browse The Library</a>
+<div class="card" id="gate" hidden><b>Shared Library</b><div class="meta" id="gatemsg" style="margin-top:4px"></div>
+ <div class="row" id="gaterow" style="margin-top:8px"><div style="flex:1 1 160px"><label for="code">Library Code</label><input id="code" type="password" autocomplete="off"></div><button class="p" id="connect">Connect</button></div></div>
 <div class="stats" id="stats"></div>
-<div class="card" style="margin-top:14px">
- <label for="bc">Barcode (type it, scan it, or use a Bluetooth/USB scanner)</label>
- <input id="bc" inputmode="numeric" autocomplete="off" placeholder="012345678905">
- <div class="row" style="margin-top:8px"><button id="scan">Live scan</button><button id="lookup">Look up title</button><button id="bd">Blu-ray.com ↗</button></div>
- <div id="camwrap" hidden style="margin-top:8px"><div style="position:relative;overflow:hidden;border-radius:10px"><video id="cam" playsinline muted></video><div class="box"></div></div><button class="s" id="stopcam" style="margin-top:6px">Stop camera</button></div>
- <div class="warn" id="dup"></div>
- <div id="cands"></div>
- <div class="row" style="margin-top:8px"><div id="artprev"></div><button id="artpick">Browse posters</button><button id="arturl">Use image URL</button><button id="artclr">Remove</button></div>
- <div id="gallery"></div>
- <div class="grid">
-  <div class="full"><label for="ti">Title</label><input id="ti" autocomplete="off"></div>
-  <div><label for="fm">Format</label><select id="fm"><option>Blu-ray</option><option>DVD</option><option>4K UHD</option></select></div>
-  <div><label for="yr">Year</label><input id="yr" inputmode="numeric" maxlength="4"></div>
-  <div class="full"><label for="ed">Edition / notes</label><input id="ed" placeholder="Steelbook, Criterion, …"></div>
-  <div><label for="cd">Condition</label><select id="cd"><option>Like New</option><option>New/Sealed</option><option>Good</option><option>Fair</option><option>Poor</option></select></div>
-  <div><label for="pr">Price paid ($)</label><input id="pr" type="number" step="0.01" min="0" inputmode="decimal"></div>
-  <div><label for="sh">Shelf / location</label><input id="sh"></div>
-  <div style="display:flex;align-items:end"><label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;color:var(--ink)"><input type="checkbox" id="wa" style="width:auto"> Watched</label></div>
+
+<details class="sec" id="secAdd" open>
+ <summary>➕ Add Disc</summary>
+ <div class="secbody">
+  <label for="ti">Barcode Or Title</label>
+  <input id="ti" autocomplete="off" enterkeyhint="search" placeholder="Scan or type a barcode, or type a title">
+  <div class="row" style="margin-top:8px"><button id="scan">Live Scan</button><button class="p" id="lookup">Look Up Title</button><button id="bd">Blu-ray.com ↗</button></div>
+  <div id="camwrap" hidden style="margin-top:8px"><div style="position:relative;overflow:hidden;border-radius:10px"><video id="cam" playsinline muted></video><div class="box"></div></div><button class="s" id="stopcam" style="margin-top:6px">Stop Camera</button></div>
+  <div class="row" style="margin-top:8px"><span class="meta" id="bcshow"></span><button class="s" id="bcset">Set Barcode</button><button class="s" id="bcclr" hidden>Clear Barcode</button></div>
+  <div class="warn" id="dup"></div>
+  <div id="cands"></div>
+  <div class="row" style="margin-top:8px"><div id="artprev"></div><button id="artpick">Browse Posters</button><button id="arturl">Use Image URL</button><button id="artclr">Remove</button></div>
+  <div id="gallery"></div>
+  <div class="grid">
+   <div><label for="fm">Format</label><select id="fm"><option>Blu-ray</option><option>DVD</option><option>4K UHD</option></select></div>
+   <div><label for="yr">Year</label><input id="yr" inputmode="numeric" maxlength="4"></div>
+   <div class="full"><label for="ed">Edition / Notes</label><input id="ed" placeholder="Steelbook, Criterion, …"></div>
+   <div><label for="cd">Condition</label><select id="cd"><option>Like New</option><option>New/Sealed</option><option>Good</option><option>Fair</option><option>Poor</option></select></div>
+   <div><label for="pr">Price Paid ($)</label><input id="pr" type="number" step="0.01" min="0" inputmode="decimal"></div>
+   <div><label for="sh">Shelf / Location</label><input id="sh"></div>
+   <div style="display:flex;align-items:end"><label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;color:var(--ink)"><input type="checkbox" id="wa" style="width:auto"> Watched</label></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="p" id="save">Add Disc</button><button id="cancel" hidden>Cancel Edit</button><button id="del" hidden>Delete Disc</button></div>
+  <div class="warn" id="msg"></div>
  </div>
- <div class="row" style="margin-top:8px"><button class="p" id="save">Add disc</button><button id="cancel" hidden>Cancel edit</button></div>
- <div class="warn" id="msg"></div>
-</div>
-<div class="bar">
- <input id="q" placeholder="Search title, edition, barcode…" style="flex:2 1 200px">
- <select id="ff"><option value="">All formats</option><option>Blu-ray</option><option>DVD</option><option>4K UHD</option></select>
- <select id="fw"><option value="">Watched &amp; unwatched</option><option value="n">Unwatched</option><option value="y">Watched</option></select>
- <select id="so"><option value="t">Sort: title</option><option value="a">Sort: newest</option><option value="y">Sort: year</option></select>
-</div>
-<div id="list"></div>
+</details>
+
+<details class="sec" id="secLib" open>
+ <summary id="libTitle">📚 Library</summary>
+ <div class="secbody">
+  <div class="bar">
+   <input id="q" placeholder="Search title, edition, barcode…" style="flex:2 1 200px">
+   <select id="ff"><option value="">All Formats</option><option>Blu-ray</option><option>DVD</option><option>4K UHD</option></select>
+   <select id="fw"><option value="">Watched &amp; Unwatched</option><option value="n">Unwatched</option><option value="y">Watched</option></select>
+   <select id="so"><option value="t">Sort: Title</option><option value="a">Sort: Newest</option><option value="y">Sort: Year</option></select>
+  </div>
+  <div class="row">
+   <div class="seg" id="views"><button data-v="cards">Cards</button><button data-v="compact">Compact</button><button data-v="grid">Posters</button></div>
+   <select id="grp" style="width:auto"><option value="">No Grouping</option><option value="letter">Group By Letter</option><option value="format">Group By Format</option><option value="decade">Group By Decade</option><option value="shelf">Group By Shelf</option></select>
+  </div>
+  <div class="jump" id="jump"></div>
+  <div id="list"></div>
+ </div>
+</details>
+
 <div class="card">
- <div class="row"><button id="bk">Back up (JSON)</button><button id="rs">Restore backup</button><button id="csv">Export CSV</button><button id="pf">Find missing posters</button><button id="dc">Disconnect</button></div>
+ <div class="row"><button id="bk">Back Up (JSON)</button><button id="rs">Restore Backup</button><button id="csv">Export CSV</button><button id="pf">Find Missing Posters</button><button id="dc">Disconnect</button></div>
  <input type="file" id="rsf" accept="application/json,.json" hidden>
  <div class="meta" style="margin-top:8px">This library lives in a Google Sheet you own, so everyone with the library code sees the same discs. You can open the sheet any time to view or edit it directly.</div>
 </div>
@@ -82,20 +121,30 @@ video{object-fit:cover}
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
 /* ===== CONFIG: paste your Apps Script web app URL here (see README) ===== */
-const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzJDZZZos9SWh4lntK3MdxOsB0rXhS_K0wmCfShng8gSsTbCeNxWbJL0jLkPdD_FQsc/exec";
+const SCRIPT_URL="https://script.google.com/macros/s/YOUR-DEPLOYMENT-ID/exec";
 /* ======================================================================== */
 const $=s=>document.querySelector(s);
 const el=(t,o={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(o)){if(a==="class")e.className=v;else if(a==="text")e.textContent=v;else if(a.startsWith("on"))e[a]=v;else e.setAttribute(a,v)}k.flat().forEach(c=>e.append(c));return e};
 const norm=s=>String(s||"").replace(/\D/g,"").replace(/^0+/,"");
 const money=n=>"$"+(+n||0).toFixed(2);
 const LS="disc-shelf-v1";
-let discs=[],editing=null,pendingDel=null,curPoster="",curMeta={},discImg="";
+let discs=[],editing=null,curPoster="",curMeta={},discImg="",curBarcode="",delArmed=false;
+
+/* A barcode is 8-14 digits (spaces/dashes allowed); anything else is a title. */
+const asCode=v=>{const s=String(v||"").replace(/[\s-]/g,"");return /^\d{8,14}$/.test(s)&&/^[\d\s-]+$/.test(v)?s:""};
+function dropFocus(){const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}
+
+/* ---------- saved view choices ---------- */
+const UI={view:"cards",group:"",add:true,lib:true};
+try{Object.assign(UI,JSON.parse(localStorage.getItem(LS+"-ui")||"{}"))}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(LS+"-ui",JSON.stringify(UI))}catch(e){}};
 
 /* ---------- storage ---------- */
-let CODE="";try{CODE=localStorage.getItem(LS+"-code")||""}catch(e){}
-const configured=()=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(SCRIPT_URL)&&!/YOUR-/.test(SCRIPT_URL);
+let CODE="",URLX=SCRIPT_URL;
+try{CODE=localStorage.getItem(LS+"-code")||"";if(/YOUR-/.test(URLX))URLX=localStorage.getItem(LS+"-url")||URLX}catch(e){}
+const configured=()=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(URLX)&&!/YOUR-/.test(URLX);
 async function api(body,code=CODE){
-  const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,code})});
+  const r=await fetch(URLX,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,code})});
   let j;try{j=await r.json()}catch(e){throw new Error("the sheet script didn’t answer. Check the web app URL and that access is set to Anyone")}
   if(!j.ok)throw new Error(j.error==="bad code"?"wrong library code":(j.error||"error"));
   return j;
@@ -123,7 +172,7 @@ function openFromQuery(){
 }
 function boot(){
   if(!configured()){lock("Setup needed: open index.html and set SCRIPT_URL to your Apps Script web app URL (see the README).",false);return}
-  try{localStorage.setItem(LS+"-url",SCRIPT_URL)}catch(e){}
+  try{localStorage.setItem(LS+"-url",URLX)}catch(e){}
   if(!CODE){lock("Enter the library code to open the shared library.",true);return}
   document.body.classList.remove("locked");$("#gate").hidden=true;pull().then(openFromQuery);
 }
@@ -141,30 +190,56 @@ function download(name,text,type){
   document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
 
+/* ---------- artwork helpers ---------- */
+const POSTER_RE=/^\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png)$/,ART_RE=/^https:\/\/[^\s"'<>]+$/;
+const posterUrl=(p,w)=>ART_RE.test(p||"")?p:POSTER_RE.test(p||"")?"https://image.tmdb.org/t/p/"+w+p:"";
+const META_KEYS=["publisher","runtime","genre","director","actors","rated","plot","imdb"];
+const pickMeta=d=>Object.fromEntries(META_KEYS.filter(k=>d[k]).map(k=>[k,d[k]]));
+function posterImg(p,w){
+  const u=posterUrl(p,"w185");if(!u)return "";
+  return el("img",{src:u,alt:"",loading:"lazy",style:"width:"+w+"px;border-radius:6px;flex:none;align-self:flex-start"});
+}
+
 /* ---------- form ---------- */
 function msg(t,ok){const m=$("#msg");m.textContent=t;m.className="warn"+(ok?" ok":"")}
-function setBarcode(v){$("#bc").value=v;checkDup();$("#ti").focus()}
+function renderBc(){$("#bcshow").textContent=curBarcode?"Barcode: "+curBarcode:"No barcode yet";$("#bcclr").hidden=!curBarcode}
 function checkDup(){
-  const n=norm($("#bc").value),d=n&&discs.find(x=>norm(x.barcode)===n&&x.id!==editing);
+  const n=norm(curBarcode),d=n&&discs.find(x=>norm(x.barcode)===n&&x.id!==editing);
   $("#dup").textContent=d?"Heads up: you already have “"+d.title+"” ("+d.format+") with this barcode.":"";
 }
+function setCode(c){curBarcode=c;renderBc();checkDup()}
 function clearForm(){
-  editing=null;["bc","ti","yr","ed","pr","sh"].forEach(i=>$("#"+i).value="");
+  editing=null;["ti","yr","ed","pr","sh"].forEach(i=>$("#"+i).value="");
   $("#wa").checked=false;$("#fm").selectedIndex=0;$("#cd").selectedIndex=0;
-  $("#save").textContent="Add disc";$("#cancel").hidden=true;$("#dup").textContent="";$("#cands").replaceChildren();curPoster="";curMeta={};discImg="";renderArt();
+  $("#save").textContent="Add Disc";$("#cancel").hidden=true;$("#del").hidden=true;$("#del").textContent="Delete Disc";delArmed=false;
+  $("#dup").textContent="";$("#cands").replaceChildren();$("#gallery").replaceChildren();
+  curPoster="";curMeta={};discImg="";setCode("");renderArt();
 }
-$("#bc").addEventListener("input",checkDup);
-$("#bc").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();checkDup();$("#ti").focus()}});
-$("#cancel").onclick=()=>{clearForm();msg("")};
+$("#ti").addEventListener("input",()=>{const c=asCode($("#ti").value);if(c)setCode(c)});
+$("#ti").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();dropFocus();doLookup()}});
+$("#bcset").onclick=()=>{
+  const v=prompt("Type or paste the barcode digits");if(v===null)return;
+  const c=asCode(v);if(!c&&v.trim()){msg("That doesn’t look like a barcode (8–14 digits).");return}
+  setCode(c);
+};
+$("#bcclr").onclick=()=>setCode("");
+$("#cancel").onclick=()=>{clearForm();msg("");dropFocus()};
+$("#del").onclick=()=>{
+  if(!editing)return;
+  if(delArmed){const id=editing;clearForm();removeDisc(id);msg("Deleted.",true);dropFocus();return}
+  delArmed=true;$("#del").textContent="Tap Again To Delete";
+  setTimeout(()=>{if(delArmed){delArmed=false;$("#del").textContent="Delete Disc"}},3000);
+};
 $("#save").onclick=()=>{
-  const title=$("#ti").value.trim();
-  if(!title){msg("Add a title first.");return}
+  const v=$("#ti").value.trim(),code=asCode(v);
+  if(code){setCode(code);msg("That’s a barcode. Tap Look Up Title, or type the title.");return}
+  if(!v){msg("Add a title first, or scan a barcode and tap Look Up Title.");return}
   const old=editing&&discs.find(x=>x.id===editing);
   upsert({...(old||{}),...curMeta,id:editing||"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
-    barcode:$("#bc").value.replace(/\D/g,""),title,format:$("#fm").value,year:$("#yr").value.trim(),
+    barcode:curBarcode,title:v,format:$("#fm").value,year:$("#yr").value.trim(),
     edition:$("#ed").value.trim(),condition:$("#cd").value,price:$("#pr").value===""?null:+$("#pr").value,
     shelf:$("#sh").value.trim(),watched:$("#wa").checked,added:old?old.added:Date.now(),poster:curPoster});
-  clearForm();msg("Saved “"+title+"”.",true);$("#bc").focus();
+  clearForm();msg("Saved “"+v+"”.",true);dropFocus();
 };
 
 /* ---------- scanning (ZXing: works in Chrome, Safari, Firefox over https) ---------- */
@@ -183,13 +258,14 @@ function stopLive(){
   $("#camwrap").hidden=true;
 }
 $("#stopcam").onclick=stopLive;
-function gotCode(c){stopLive();setBarcode(c);msg("Read "+c+".",true)}
+/* After a scan: stop the camera, drop the cursor, and look the title up automatically. */
+function gotCode(c){stopLive();$("#ti").value=c;setCode(c);dropFocus();doLookup()}
 async function focusFix(){
   try{await $("#cam").srcObject.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
 }
 $("#scan").onclick=async()=>{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg("Camera needs a secure (https) page. Type the number instead.");return}
-  stopLive();msg("Hold the barcode flat inside the box, about 15–20 cm away, in good light.",true);
+  stopLive();dropFocus();msg("Hold the barcode flat inside the box, about 15–20 cm away, in good light.",true);
   const cons={video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}};
   $("#camwrap").hidden=false;
   try{
@@ -203,58 +279,49 @@ $("#scan").onclick=async()=>{
     }else{stopLive();msg("Scanner library didn’t load. Reload the page.")}
   }catch(e){stopLive();msg("Couldn’t open the camera ("+(e.name||"error")+"). Allow camera access, or type the number.")}
 };
-/* ---------- title lookup (best effort: free UPCitemdb trial, ~100/day) ---------- */
-function parseTitle(raw){
-  let format="";
-  if(/\b4k\b|ultra hd|\buhd\b/i.test(raw))format="4K UHD";else if(/blu-?ray/i.test(raw))format="Blu-ray";else if(/\bdvd\b/i.test(raw))format="DVD";
-  const t=raw.replace(/[\[\(][^\]\)]*(blu-?ray|dvd|4k|uhd|digital|widescreen)[^\]\)]*[\]\)]/gi,"")
-    .replace(/\s*[-:,]?\s*\b(blu-?ray|dvd)\b.*$/i,"").replace(/\s{2,}/g," ").trim();
-  return{title:t||raw,format};
-}
-const POSTER_RE=/^\/[A-Za-z0-9_.-]+\.(jpg|jpeg|png)$/,ART_RE=/^https:\/\/[^\s"'<>]+$/;
-const posterUrl=(p,w)=>ART_RE.test(p||"")?p:POSTER_RE.test(p||"")?"https://image.tmdb.org/t/p/"+w+p:"";
-const META_KEYS=["publisher","runtime","genre","director","actors","rated","plot","imdb"];
-const pickMeta=d=>Object.fromEntries(META_KEYS.filter(k=>d[k]).map(k=>[k,d[k]]));
-function posterImg(p,w){
-  const u=posterUrl(p,"w185");if(!u)return "";
-  return el("img",{src:u,alt:"",loading:"lazy",style:"width:"+w+"px;border-radius:6px;flex:none;align-self:flex-start"});
-}
+
+/* ---------- look up (barcode or title) ---------- */
 function showCands(list){
   $("#cands").replaceChildren(...list.map(x=>el("button",{class:"s",style:"margin:6px 6px 0 0;display:inline-flex;gap:8px;align-items:center;text-align:left",
     onclick:()=>{
       $("#ti").value=x.title;if(x.year)$("#yr").value=x.year;
       if(["Blu-ray","DVD","4K UHD"].includes(x.format))$("#fm").value=x.format;
       if(x.edition&&!$("#ed").value)$("#ed").value=x.edition;
-      if(x.barcode&&!$("#bc").value){$("#bc").value=x.barcode;checkDup()}
+      if(x.barcode&&!curBarcode)setCode(x.barcode);
       curPoster=discImg||x.poster||"";curMeta=x.meta||{};renderArt();
-      $("#cands").replaceChildren();msg("Set to “"+x.title+"”"+(curPoster?" with its artwork":"")+". Tap Add disc to save.",true)}},
+      $("#cands").replaceChildren();msg("Set to “"+x.title+"”"+(curPoster?" with its artwork":"")+". Tap Add Disc to save.",true)}},
     posterImg(x.poster,34),x.title+(x.year?" ("+x.year+")":""))));
 }
-$("#lookup").onclick=async()=>{
-  const c=$("#bc").value.replace(/\D/g,""),t=$("#ti").value.trim();
-  if(!c&&!t){msg("Enter a barcode or a title first.");return}
+async function doLookup(){
+  const v=$("#ti").value.trim(),code=asCode(v);
+  if(code)setCode(code);
+  const title=code?"":v,upc=title?"":(code||curBarcode);
+  if(!title&&!upc){msg("Scan a barcode or type a title first.");return}
   if(!CODE||!configured()){msg("Connect to the library first.");return}
   msg("Looking up…",true);
   try{
-    const j=await api({action:"lookup",upc:t?"":c,title:t,year:t?$("#yr").value.trim():""});
-    if(!j.found){msg("No match found. Type the title.");return}
+    const j=await api({action:"lookup",upc,title,year:title?$("#yr").value.trim():""});
+    if(!j.found){
+      if(code)$("#ti").value="";
+      msg(upc?"No match for that barcode. Type the title (the barcode is kept).":"No match found. Check the title.");return}
     discImg=j.image||"";if(!j.exact&&discImg)curPoster=discImg;
-    if(!$("#ti").value&&j.title)$("#ti").value=j.title;
+    if(j.title&&!title)$("#ti").value=j.title;
     if(j.year&&!$("#yr").value)$("#yr").value=j.year;
     if(j.edition&&!$("#ed").value)$("#ed").value=j.edition;
     if(j.format)$("#fm").value=j.format;
     const L=j.candidates||[];showCands(L);
     if(j.exact&&L[0]){curPoster=L[0].poster||"";curMeta=L[0].meta||{}}
     renderArt();
-    msg(j.exact?"Found it in "+(j.source==="upcmdb"?"UPCMDB":"the database")+(curPoster?" (artwork: "+(j.artSource||"found")+")":"")+". Check the details, then tap Add disc.":
+    msg(j.exact?"Found it in "+(j.source==="upcmdb"?"UPCMDB":"the database")+(curPoster?" (artwork: "+(j.artSource||"found")+")":"")+". Check the details, then tap Add Disc.":
         L.length?"Tap the matching film below to set its details and artwork, or keep what’s there.":
-        "Filled in from the barcode database. Check it, then tap Add disc.",true);
+        "Filled in from the barcode database. Check it, then tap Add Disc.",true);
   }catch(e){
-    msg(e.message==="limit"?"Free barcode lookup limit reached for today. Type a title and tap Look up again, or type it fully.":
+    msg(e.message==="limit"?"Free barcode lookup limit reached for today. Type a title and tap Look Up Title instead.":
         e.message==="unknown action"?"Update the Apps Script and redeploy it (see the README), then try again.":
         "Lookup failed: "+e.message);
   }
-};
+}
+$("#lookup").onclick=()=>{dropFocus();doLookup()};
 $("#pf").onclick=async()=>{
   const todo=discs.filter(d=>!posterUrl(d.poster,"w185"));
   if(!todo.length){msg("Every disc already has a poster.",true);return}
@@ -282,7 +349,7 @@ function renderArt(){
   $("#artprev").replaceChildren(u?el("img",{src:u,alt:"",style:"width:56px;border-radius:6px;display:block"}):el("span",{class:"meta",text:"No artwork yet"}));
 }
 async function openGallery(){
-  const t=$("#ti").value.trim(),imdb=curMeta.imdb||"";
+  const t=asCode($("#ti").value)?"":$("#ti").value.trim(),imdb=curMeta.imdb||"";
   if(!t&&!imdb){msg("Add a title first (or scan or look up the disc).");return}
   if(!CODE||!configured()){msg("Connect to the library first.");return}
   $("#gallery").replaceChildren(el("div",{class:"meta",text:"Loading posters…"}));
@@ -295,7 +362,7 @@ async function openGallery(){
       el("div",{class:"meta",text:"Posters for "+j.title+(j.year?" ("+j.year+")":"")+". Tap one to use it. Wrong film? Fix the title or year above and try again."}),
       el("label",{style:"display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink);margin:6px 0"},all,"Include other languages"),
       el("div",{class:"gal"},...j.posters.map(p=>el("button",{onclick:()=>{
-        curPoster=p.path;renderArt();$("#gallery").replaceChildren();msg("Artwork set. Tap Add disc (or Save changes) to keep it.",true)}},
+        curPoster=p.path;renderArt();$("#gallery").replaceChildren();msg("Artwork set. Tap Add Disc (or Save Changes) to keep it.",true)}},
         el("img",{src:"https://image.tmdb.org/t/p/w185"+p.path,alt:"",loading:"lazy"}),el("span",{class:"meta",text:p.lang||"no text"})))),
       el("button",{class:"s",style:"margin-top:8px",text:"Close",onclick:()=>$("#gallery").replaceChildren()}));
   }catch(e){
@@ -303,31 +370,71 @@ async function openGallery(){
       e.message==="unknown action"?"Update the Apps Script and redeploy it (see the README).":"Couldn’t load posters: "+e.message}));
   }
 }
-$("#artpick").onclick=openGallery;
+$("#artpick").onclick=()=>{dropFocus();openGallery()};
 $("#arturl").onclick=()=>{
   const u=(prompt("Paste the web address of the cover image (it must start with https://)")||"").trim();
   if(!u)return;
   if(!ART_RE.test(u)){msg("That doesn’t look like a secure image address (https://…).");return}
   curPoster=u;renderArt();
-  msg("Artwork set from that address. If the preview is blank, that site doesn’t allow its images to be shown here. Tap Add disc (or Save changes) to keep it.",true);
+  msg("Artwork set from that address. If the preview is blank, that site doesn’t allow its images to be shown here. Tap Add Disc (or Save Changes) to keep it.",true);
 };
 $("#artclr").onclick=()=>{curPoster="";renderArt()};
-renderArt();
 
-/* ---------- open the Blu-ray.com search for this barcode (you read the result, no automated scraping) ---------- */
+/* ---------- open the Blu-ray.com search (you read the result, no automated scraping) ---------- */
 $("#bd").onclick=()=>{
-  const c=$("#bc").value.replace(/\D/g,"");
-  if(!c){msg("Enter or scan a barcode first.");return}
-  window.open("https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&quicksearch_keyword="+encodeURIComponent(c)+"&section=bluraymovies","_blank","noopener");
+  const v=$("#ti").value.trim(),q=curBarcode||asCode(v)||v;
+  if(!q){msg("Enter a barcode or a title first.");return}
+  window.open("https://www.blu-ray.com/search/?quicksearch=1&quicksearch_country=all&quicksearch_keyword="+encodeURIComponent(q)+"&section=bluraymovies","_blank","noopener");
   msg("Opened Blu-ray.com in a new tab. Find the disc, then come back and type the title.",true);
 };
 
-/* ---------- list ---------- */
+/* ---------- library: views, grouping, jump bar ---------- */
 function edit(d){
-  editing=d.id;curPoster=d.poster||"";curMeta=pickMeta(d);renderArt();$("#bc").value=d.barcode||"";$("#ti").value=d.title;$("#fm").value=d.format;$("#yr").value=d.year||"";
+  editing=d.id;curPoster=d.poster||"";curMeta=pickMeta(d);renderArt();setCode(d.barcode||"");
+  $("#ti").value=d.title;$("#fm").value=d.format;$("#yr").value=d.year||"";
   $("#ed").value=d.edition||"";$("#cd").value=d.condition||"Like New";$("#pr").value=d.price==null?"":d.price;
-  $("#sh").value=d.shelf||"";$("#wa").checked=!!d.watched;$("#save").textContent="Save changes";$("#cancel").hidden=false;
-  checkDup();msg("Editing “"+d.title+"”.",true);window.scrollTo({top:0,behavior:"smooth"});
+  $("#sh").value=d.shelf||"";$("#wa").checked=!!d.watched;
+  $("#save").textContent="Save Changes";$("#cancel").hidden=false;$("#del").hidden=false;$("#del").textContent="Delete Disc";delArmed=false;
+  $("#cands").replaceChildren();$("#gallery").replaceChildren();
+  $("#secAdd").open=true;checkDup();msg("Editing “"+d.title+"”.",true);dropFocus();
+  $("#secAdd").scrollIntoView({behavior:"smooth",block:"start"});
+}
+const art=s=>String(s||"").toLowerCase().replace(/^(the|a|an)\s+/,"");
+const decade=d=>+d.year?Math.floor(+d.year/10)*10+"s":"";
+function groupOf(d){
+  if(UI.group==="letter"){const c=art(d.title).charAt(0).toUpperCase();return /[A-Z]/.test(c)?c:"#"}
+  if(UI.group==="format")return d.format||"Other";
+  if(UI.group==="decade")return decade(d)||"Unknown Year";
+  return d.shelf||"No Shelf";
+}
+function groups(L){
+  if(!UI.group)return[["",L]];
+  const m=new Map();L.forEach(d=>{const k=groupOf(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)});
+  const last=k=>/^(Unknown Year|No Shelf|Other)$/.test(k);
+  return[...m.entries()].sort((a,b)=>last(a[0])-last(b[0])||
+    (UI.group==="decade"?parseInt(a[0])-parseInt(b[0]):a[0].localeCompare(b[0],undefined,{numeric:true})));
+}
+function cardItem(d){
+  const meta=[d.year,d.condition,d.price!=null?money(d.price):"",d.shelf?"Shelf: "+d.shelf:""].filter(Boolean).join(" · ");
+  return el("div",{class:"item"+(d.watched?" w":"")},posterImg(d.poster,56),
+    el("div",{style:"flex:1;min-width:0"},el("h3",{},el("span",{class:"tag",text:d.format}),d.title),
+      el("div",{class:"meta",text:meta}),d.edition?el("div",{class:"meta",text:d.edition}):"",
+      d.barcode?el("div",{class:"meta",text:"UPC "+d.barcode}):""),
+    el("div",{class:"acts"},
+      el("button",{class:"s",text:d.watched?"✓ Watched":"Mark Watched",onclick:()=>upsert({...d,watched:!d.watched})}),
+      el("button",{class:"s",text:"Edit",onclick:()=>edit(d)})));
+}
+function compactRow(d){
+  return el("div",{class:"crow"+(d.watched?" w":""),onclick:()=>edit(d)},el("span",{class:"tag",text:d.format}),
+    el("span",{class:"ct",text:d.title}),el("span",{class:"meta",text:[d.year,d.shelf].filter(Boolean).join(" · ")}),
+    d.watched?el("span",{class:"meta",text:"✓"}):"");
+}
+function tile(d){
+  const p=posterUrl(d.poster,"w342");
+  return el("div",{class:"tile"+(d.watched?" w":""),onclick:()=>edit(d)},
+    p?el("img",{src:p,alt:d.title,loading:"lazy"}):el("div",{class:"noposter",text:d.title}),
+    el("div",{class:"cap"},el("b",{text:d.title}),el("span",{text:[d.year,d.format].filter(Boolean).join(" · ")})),
+    d.watched?el("span",{class:"badge",text:"✓"}):"");
 }
 function render(){
   const f=$("#ff").value,w=$("#fw").value,q=$("#q").value.trim().toLowerCase(),so=$("#so").value;
@@ -337,25 +444,26 @@ function render(){
   $("#stats").replaceChildren(...stats.map(([l,v])=>el("div",{class:"stat"},el("b",{text:String(v)}),el("span",{text:l}))));
   const L=discs.filter(d=>(!f||d.format===f)&&(!w||(w==="y")===!!d.watched)&&
     (!q||[d.title,d.edition,d.barcode,d.shelf].join(" ").toLowerCase().includes(q)));
-  L.sort((a,b)=>so==="a"?b.added-a.added:so==="y"?(+b.year||0)-(+a.year||0):a.title.localeCompare(b.title,undefined,{sensitivity:"base"}));
-  const box=$("#list");
-  if(!L.length){box.replaceChildren(el("div",{class:"card meta",text:discs.length?"Nothing matches those filters.":"No discs yet. Add your first one above."}));return}
-  box.replaceChildren(...L.map(d=>{
-    const meta=[d.year,d.condition,d.price!=null?money(d.price):"",d.shelf?"Shelf: "+d.shelf:""].filter(Boolean).join(" · ");
-    const del=el("button",{class:"s",text:pendingDel===d.id?"Tap again to delete":"Delete",onclick:()=>{
-      if(pendingDel===d.id){pendingDel=null;removeDisc(d.id)}
-      else{pendingDel=d.id;render();setTimeout(()=>{if(pendingDel===d.id){pendingDel=null;render()}},3000)}}});
-    return el("div",{class:"card"+(d.watched?" w":"")},el("div",{class:"disc"},
-      posterImg(d.poster,56),
-      el("div",{style:"flex:1"},el("h3",{},el("span",{class:"tag",text:d.format}),d.title),
-        el("div",{class:"meta",text:meta}),
-        d.edition?el("div",{class:"meta",text:d.edition}):"",
-        d.barcode?el("div",{class:"meta",text:"UPC "+d.barcode}):""),
-      el("div",{class:"acts"},
-        el("button",{class:"s",text:d.watched?"✓ Watched":"Mark watched",onclick:()=>upsert({...d,watched:!d.watched})}),
-        el("button",{class:"s",text:"Edit",onclick:()=>edit(d)}),del)));
+  L.sort((a,b)=>so==="a"?(b.added||0)-(a.added||0):so==="y"?(+b.year||0)-(+a.year||0):art(a.title).localeCompare(art(b.title)));
+  $("#libTitle").textContent="📚 Library ("+(L.length===discs.length?discs.length:L.length+" of "+discs.length)+")";
+  const box=$("#list"),jump=$("#jump");
+  if(!L.length){jump.replaceChildren();box.replaceChildren(el("div",{class:"meta",text:discs.length?"Nothing matches those filters.":"No discs yet. Add your first one above."}));return}
+  const G=groups(L),heads=[];
+  box.replaceChildren(...G.flatMap(([name,list])=>{
+    const h=name?el("div",{class:"gh",text:name+" ("+list.length+")"}):"";if(name)heads.push([name,h]);
+    const body=UI.view==="grid"?el("div",{class:"tgrid"},...list.map(tile)):UI.view==="compact"?el("div",{},...list.map(compactRow)):el("div",{},...list.map(cardItem));
+    return[h,body];
   }));
+  jump.replaceChildren(...(heads.length>1?heads.map(([name,h])=>el("button",{class:"chip",text:name,onclick:()=>h.scrollIntoView({behavior:"smooth",block:"start"})})):[]));
 }
+function syncUI(){
+  document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===UI.view));
+  $("#grp").value=UI.group;$("#secAdd").open=UI.add;$("#secLib").open=UI.lib;
+}
+document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>{UI.view=b.dataset.v;saveUI();syncUI();render()});
+$("#grp").onchange=e=>{UI.group=e.target.value;saveUI();render()};
+$("#secAdd").addEventListener("toggle",()=>{UI.add=$("#secAdd").open;saveUI()});
+$("#secLib").addEventListener("toggle",()=>{UI.lib=$("#secLib").open;saveUI()});
 ["q","ff","fw","so"].forEach(i=>$("#"+i).addEventListener("input",render));
 
 /* ---------- backup / restore / CSV ---------- */
@@ -383,5 +491,5 @@ $("#csv").onclick=()=>{
   const esc=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   download("disc-collection.csv",[cols.join(","),...discs.map(d=>cols.map(c=>esc(c==="watched"?(d.watched?"Yes":"No"):d[c])).join(","))].join("\n"),"text/csv");
 };
-render();boot();
+syncUI();renderBc();renderArt();render();boot();
 </script></body></html>
