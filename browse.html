@@ -183,8 +183,8 @@ function table(L){
       el("td",{text:d.added?new Date(d.added).toLocaleDateString():""}),el("td",{text:d.watched?"✓":""}))))));
 }
 function render(){
-  const L=sorted(filtered()),spent=L.reduce((s,d)=>s+(+d.price||0),0);
-  $("#summary").textContent="Showing "+L.length+" of "+discs.length+" · "+L.filter(d=>!d.watched).length+" unwatched"+(spent?" · "+money(spent)+" paid":"");
+  const L=sorted(filtered());
+  $("#summary").textContent="Showing "+L.length+" of "+discs.length+" · "+L.filter(d=>!d.watched).length+" unwatched";
   const out=$("#out");
   if(!L.length){out.replaceChildren(el("div",{class:"card meta",text:discs.length?"Nothing matches those filters.":"No discs yet."}));return}
   out.replaceChildren(...groups(L).flatMap(([name,list])=>[

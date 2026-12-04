@@ -99,7 +99,8 @@ video{width:100%;max-height:260px;border-radius:10px;background:#000;object-fit:
    <input id="q" placeholder="Search title, edition, barcode…" style="flex:2 1 200px">
    <select id="ff"><option value="">All Formats</option><option>Blu-ray</option><option>DVD</option><option>4K UHD</option></select>
    <select id="fw"><option value="">Watched &amp; Unwatched</option><option value="n">Unwatched</option><option value="y">Watched</option></select>
-   <select id="so"><option value="t">Sort: Title</option><option value="a">Sort: Newest</option><option value="y">Sort: Year</option></select>
+   <select id="so"><option value="t">Sort: Title</option><option value="a">Sort: Date Added</option><option value="y">Sort: Year</option></select>
+   <button id="dir"></button>
   </div>
   <div class="row">
    <div class="seg" id="views"><button data-v="cards">Cards</button><button data-v="compact">Compact</button><button data-v="grid">Posters</button></div>
@@ -110,11 +111,14 @@ video{width:100%;max-height:260px;border-radius:10px;background:#000;object-fit:
  </div>
 </details>
 
-<div class="card">
+<details class="sec" id="secTools">
+ <summary>🧰 Back Up, Export &amp; Restore</summary>
+ <div class="secbody">
  <div class="row"><button id="bk">Back Up (JSON)</button><button id="rs">Restore Backup</button><button id="csv">Export CSV</button><button id="pf">Find Missing Posters</button><button id="dc">Disconnect</button></div>
  <input type="file" id="rsf" accept="application/json,.json" hidden>
  <div class="meta" style="margin-top:8px">This library lives in a Google Sheet you own, so everyone with the library code sees the same discs. You can open the sheet any time to view or edit it directly.</div>
-</div>
+ </div>
+</details>
 <div class="foot" id="sync">Brit and Adam’s Movie Shelf</div>
 <div class="foot" style="margin-top:-8px">This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
 </main>
@@ -135,7 +139,7 @@ const asCode=v=>{const s=String(v||"").replace(/[\s-]/g,"");return /^\d{8,14}$/.
 function dropFocus(){const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}
 
 /* ---------- saved view choices ---------- */
-const UI={view:"cards",group:"",add:true,lib:true};
+const UI={view:"cards",group:"",sort:"t",dir:"asc",add:true,lib:true,tools:false};
 try{Object.assign(UI,JSON.parse(localStorage.getItem(LS+"-ui")||"{}"))}catch(e){}
 const saveUI=()=>{try{localStorage.setItem(LS+"-ui",JSON.stringify(UI))}catch(e){}};
 
@@ -303,7 +307,7 @@ async function doLookup(){
     const j=await api({action:"lookup",upc,title,year:title?$("#yr").value.trim():""});
     if(!j.found){
       if(code)$("#ti").value="";
-      msg(upc?"No match for that barcode. Type the title (the barcode is kept).":"No match found. Check the title.");return}
+      msg((j.note?j.note+" ":"")+(upc?"Type the title (the barcode is kept).":"No match found. Check the title."));return}
     discImg=j.image||"";if(!j.exact&&discImg)curPoster=discImg;
     if(j.title&&!title)$("#ti").value=j.title;
     if(j.year&&!$("#yr").value)$("#yr").value=j.year;
@@ -316,7 +320,7 @@ async function doLookup(){
         L.length?"Tap the matching film below to set its details and artwork, or keep what’s there.":
         "Filled in from the barcode database. Check it, then tap Add Disc.",true);
   }catch(e){
-    msg(e.message==="limit"?"Free barcode lookup limit reached for today. Type a title and tap Look Up Title instead.":
+    msg(e.message==="limit"?"The free barcode lookup is rate-limited right now. Type a title and tap Look Up Title instead.":
         e.message==="unknown action"?"Update the Apps Script and redeploy it (see the README), then try again.":
         "Lookup failed: "+e.message);
   }
@@ -411,8 +415,10 @@ function groups(L){
   if(!UI.group)return[["",L]];
   const m=new Map();L.forEach(d=>{const k=groupOf(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)});
   const last=k=>/^(Unknown Year|No Shelf|Other)$/.test(k);
-  return[...m.entries()].sort((a,b)=>last(a[0])-last(b[0])||
-    (UI.group==="decade"?parseInt(a[0])-parseInt(b[0]):a[0].localeCompare(b[0],undefined,{numeric:true})));
+  const ents=[...m.entries()],main=ents.filter(e=>!last(e[0])).sort((a,b)=>
+    UI.group==="decade"?parseInt(a[0])-parseInt(b[0]):a[0].localeCompare(b[0],undefined,{numeric:true}));
+  if(UI.dir==="desc")main.reverse();
+  return main.concat(ents.filter(e=>last(e[0])));
 }
 function cardItem(d){
   const meta=[d.year,d.condition,d.price!=null?money(d.price):"",d.shelf?"Shelf: "+d.shelf:""].filter(Boolean).join(" · ");
@@ -437,14 +443,19 @@ function tile(d){
     d.watched?el("span",{class:"badge",text:"✓"}):"");
 }
 function render(){
-  const f=$("#ff").value,w=$("#fw").value,q=$("#q").value.trim().toLowerCase(),so=$("#so").value;
+  const f=$("#ff").value,w=$("#fw").value,q=$("#q").value.trim().toLowerCase();
   const count=fm=>discs.filter(d=>d.format===fm).length;
   const stats=[["Total",discs.length],["Blu-ray",count("Blu-ray")],["DVD",count("DVD")],["4K UHD",count("4K UHD")],
-    ["Unwatched",discs.filter(d=>!d.watched).length],["Spent",money(discs.reduce((s,d)=>s+(+d.price||0),0))]];
+    ["Unwatched",discs.filter(d=>!d.watched).length]];
   $("#stats").replaceChildren(...stats.map(([l,v])=>el("div",{class:"stat"},el("b",{text:String(v)}),el("span",{text:l}))));
   const L=discs.filter(d=>(!f||d.format===f)&&(!w||(w==="y")===!!d.watched)&&
     (!q||[d.title,d.edition,d.barcode,d.shelf].join(" ").toLowerCase().includes(q)));
-  L.sort((a,b)=>so==="a"?(b.added||0)-(a.added||0):so==="y"?(+b.year||0)-(+a.year||0):art(a.title).localeCompare(art(b.title)));
+  const key={t:d=>art(d.title),y:d=>+d.year||null,a:d=>d.added||null}[UI.sort]||(d=>art(d.title)),dir=UI.dir==="asc"?1:-1;
+  L.sort((a,b)=>{
+    const x=key(a),y=key(b),tie=art(a.title).localeCompare(art(b.title));
+    if(x==null&&y==null)return tie;if(x==null)return 1;if(y==null)return -1;   // missing values always last
+    const r=typeof x==="string"?x.localeCompare(y):x-y;return r?r*dir:tie;
+  });
   $("#libTitle").textContent="📚 Library ("+(L.length===discs.length?discs.length:L.length+" of "+discs.length)+")";
   const box=$("#list"),jump=$("#jump");
   if(!L.length){jump.replaceChildren();box.replaceChildren(el("div",{class:"meta",text:discs.length?"Nothing matches those filters.":"No discs yet. Add your first one above."}));return}
@@ -458,13 +469,17 @@ function render(){
 }
 function syncUI(){
   document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===UI.view));
-  $("#grp").value=UI.group;$("#secAdd").open=UI.add;$("#secLib").open=UI.lib;
+  $("#grp").value=UI.group;$("#so").value=UI.sort;$("#dir").textContent=UI.dir==="asc"?"▲ Ascending":"▼ Descending";
+  $("#secAdd").open=UI.add;$("#secLib").open=UI.lib;$("#secTools").open=UI.tools;
 }
 document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>{UI.view=b.dataset.v;saveUI();syncUI();render()});
 $("#grp").onchange=e=>{UI.group=e.target.value;saveUI();render()};
+$("#so").onchange=e=>{UI.sort=e.target.value;UI.dir=UI.sort==="t"?"asc":"desc";saveUI();syncUI();render()};   // dates and years start newest-first
+$("#dir").onclick=()=>{UI.dir=UI.dir==="asc"?"desc":"asc";saveUI();syncUI();render()};
+$("#secTools").addEventListener("toggle",()=>{UI.tools=$("#secTools").open;saveUI()});
 $("#secAdd").addEventListener("toggle",()=>{UI.add=$("#secAdd").open;saveUI()});
 $("#secLib").addEventListener("toggle",()=>{UI.lib=$("#secLib").open;saveUI()});
-["q","ff","fw","so"].forEach(i=>$("#"+i).addEventListener("input",render));
+["q","ff","fw"].forEach(i=>$("#"+i).addEventListener("input",render));
 
 /* ---------- backup / restore / CSV ---------- */
 $("#bk").onclick=()=>download("disc-shelf-backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(discs,null,1),"application/json");
